@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-22",
+  "updated": "2026-11-29",
   "benchmarks": [
     {
       "model": "gemini-3.1-flash-lite-preview",
@@ -891,6 +891,38 @@
     },
     {
       "model": "gpt-6.2-astra-law",
+      "provider": "openai",
+      "mmlu": 85,
+      "code": 87,
+      "reasoning": 88,
+      "arena": 89
+    },
+    {
+      "model": "gpt-6.2-astra-healthcare",
+      "provider": "openai",
+      "mmlu": 85,
+      "code": 87,
+      "reasoning": 88,
+      "arena": 89
+    },
+    {
+      "model": "gpt-6.2-sol-healthcare",
+      "provider": "openai",
+      "mmlu": 85,
+      "code": 87,
+      "reasoning": 88,
+      "arena": 89
+    },
+    {
+      "model": "gpt-6-astra-healthcare",
+      "provider": "openai",
+      "mmlu": 85,
+      "code": 87,
+      "reasoning": 88,
+      "arena": 89
+    },
+    {
+      "model": "gpt-6.1-sol-healthcare",
       "provider": "openai",
       "mmlu": 85,
       "code": 87,
