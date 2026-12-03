@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "gemini": [
     {
       "name": "gemini-3.1-flash-lite-preview",
@@ -119,12 +119,6 @@
       "name": "gemini-robotics-er-2-streaming-preview",
       "input": 1,
       "output": 5,
-      "cachedInput": null
-    },
-    {
-      "name": "gemini-omni-1.1-flash",
-      "input": 1.5,
-      "output": 9,
       "cachedInput": null
     },
     {
@@ -389,14 +383,14 @@
     },
     {
       "name": "gpt-5.6",
-      "input": 4,
-      "output": 20,
+      "input": 5,
+      "output": 30,
       "cachedInput": null
     },
     {
       "name": "gpt-5.6-sol",
-      "input": 4,
-      "output": 20,
+      "input": 5,
+      "output": 30,
       "cachedInput": null
     },
     {
@@ -922,7 +916,7 @@
     {
       "name": "voxtral-small-2507",
       "input": 0.1,
-      "output": 0.4,
+      "output": 0.3,
       "cachedInput": null
     },
     {
@@ -977,6 +971,12 @@
       "name": "deepseek-v4-1-flash-1017",
       "input": 0.3,
       "output": 1.2,
+      "cachedInput": null
+    },
+    {
+      "name": "zai-glm-5-4",
+      "input": 1.4,
+      "output": 4.4,
       "cachedInput": null
     }
   ]
