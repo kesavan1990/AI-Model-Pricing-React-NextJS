@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-12-06",
   "benchmarks": [
     {
       "model": "gemini-3.1-flash-lite-preview",
@@ -90,23 +90,7 @@
       "arena": 84
     },
     {
-      "model": "gemini-2.5-flash",
-      "provider": "gemini",
-      "mmlu": 80,
-      "code": 82,
-      "reasoning": 83,
-      "arena": 84
-    },
-    {
       "model": "gemini-2.5-flash-lite",
-      "provider": "gemini",
-      "mmlu": 80,
-      "code": 82,
-      "reasoning": 83,
-      "arena": 84
-    },
-    {
-      "model": "gemini-2.5-pro",
       "provider": "gemini",
       "mmlu": 80,
       "code": 82,
@@ -171,14 +155,6 @@
     },
     {
       "model": "gemini-robotics-er-2-streaming-preview",
-      "provider": "gemini",
-      "mmlu": 80,
-      "code": 82,
-      "reasoning": 83,
-      "arena": 84
-    },
-    {
-      "model": "gemini-omni-1.1-flash",
       "provider": "gemini",
       "mmlu": 80,
       "code": 82,
@@ -946,22 +922,6 @@
       "arena": 88
     },
     {
-      "model": "claude-sonnet-4-5",
-      "provider": "anthropic",
-      "mmlu": 87,
-      "code": 89,
-      "reasoning": 90,
-      "arena": 92
-    },
-    {
-      "model": "claude-sonnet-4-5-20250929",
-      "provider": "anthropic",
-      "mmlu": 87,
-      "code": 89,
-      "reasoning": 90,
-      "arena": 92
-    },
-    {
       "model": "claude-sonnet-5",
       "provider": "anthropic",
       "mmlu": 87,
@@ -1218,23 +1178,7 @@
       "arena": 84
     },
     {
-      "model": "open-mistral-nemo",
-      "provider": "mistral",
-      "mmlu": 80,
-      "code": 82,
-      "reasoning": 83,
-      "arena": 84
-    },
-    {
       "model": "mistral-small-2603",
-      "provider": "mistral",
-      "mmlu": 80,
-      "code": 82,
-      "reasoning": 83,
-      "arena": 84
-    },
-    {
-      "model": "glm-5-2",
       "provider": "mistral",
       "mmlu": 80,
       "code": 82,
@@ -1339,6 +1283,14 @@
     },
     {
       "model": "deepseek-v4-1-flash-1017",
+      "provider": "mistral",
+      "mmlu": 80,
+      "code": 82,
+      "reasoning": 83,
+      "arena": 84
+    },
+    {
+      "model": "zai-glm-5-4",
       "provider": "mistral",
       "mmlu": 80,
       "code": 82,
