@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06",
+  "updated": "2026-12-13",
   "benchmarks": [
     {
       "model": "gemini-3.1-flash-lite-preview",
@@ -450,14 +450,6 @@
       "arena": 93
     },
     {
-      "model": "gpt-5",
-      "provider": "openai",
-      "mmlu": 89,
-      "code": 92,
-      "reasoning": 95,
-      "arena": 96
-    },
-    {
       "model": "gpt-5.1",
       "provider": "openai",
       "mmlu": 89,
@@ -634,100 +626,12 @@
       "arena": 89
     },
     {
-      "model": "gpt-5-pro",
-      "provider": "openai",
-      "mmlu": 90,
-      "code": 93,
-      "reasoning": 96,
-      "arena": 97
-    },
-    {
-      "model": "gpt-5-pro-2025-10-06",
-      "provider": "openai",
-      "mmlu": 90,
-      "code": 93,
-      "reasoning": 96,
-      "arena": 97
-    },
-    {
-      "model": "gpt-5-2025-08-07",
-      "provider": "openai",
-      "mmlu": 85,
-      "code": 87,
-      "reasoning": 88,
-      "arena": 89
-    },
-    {
       "model": "gpt-5.3-codex",
       "provider": "openai",
       "mmlu": 85,
       "code": 87,
       "reasoning": 88,
       "arena": 89
-    },
-    {
-      "model": "gpt-5-mini",
-      "provider": "openai",
-      "mmlu": 85,
-      "code": 88,
-      "reasoning": 90,
-      "arena": 91
-    },
-    {
-      "model": "gpt-5-mini-2025-08-07",
-      "provider": "openai",
-      "mmlu": 85,
-      "code": 88,
-      "reasoning": 90,
-      "arena": 91
-    },
-    {
-      "model": "gpt-5-nano",
-      "provider": "openai",
-      "mmlu": 82,
-      "code": 85,
-      "reasoning": 87,
-      "arena": 88
-    },
-    {
-      "model": "gpt-5-nano-2025-08-07",
-      "provider": "openai",
-      "mmlu": 82,
-      "code": 85,
-      "reasoning": 87,
-      "arena": 88
-    },
-    {
-      "model": "o3",
-      "provider": "openai",
-      "mmlu": 89,
-      "code": 91,
-      "reasoning": 96,
-      "arena": 97
-    },
-    {
-      "model": "o3-2025-04-16",
-      "provider": "openai",
-      "mmlu": 89,
-      "code": 91,
-      "reasoning": 96,
-      "arena": 97
-    },
-    {
-      "model": "o3-pro",
-      "provider": "openai",
-      "mmlu": 89,
-      "code": 91,
-      "reasoning": 96,
-      "arena": 97
-    },
-    {
-      "model": "o3-pro-2025-06-10",
-      "provider": "openai",
-      "mmlu": 89,
-      "code": 91,
-      "reasoning": 96,
-      "arena": 97
     },
     {
       "model": "gpt-5-search-api",
@@ -899,6 +803,14 @@
     },
     {
       "model": "gpt-6.1-sol-healthcare",
+      "provider": "openai",
+      "mmlu": 85,
+      "code": 87,
+      "reasoning": 88,
+      "arena": 89
+    },
+    {
+      "model": "gpt-6.3-astra",
       "provider": "openai",
       "mmlu": 85,
       "code": 87,
