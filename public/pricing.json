@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "gemini": [
     {
       "name": "gemini-3.1-flash-lite-preview",
@@ -149,12 +149,6 @@
       "name": "deep-research-pro-preview-12-2025",
       "input": 2,
       "output": 12,
-      "cachedInput": null
-    },
-    {
-      "name": "gemini-4-argon",
-      "input": 4,
-      "output": 20,
       "cachedInput": null
     },
     {
