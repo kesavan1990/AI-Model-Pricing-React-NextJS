@@ -608,6 +608,24 @@
       "input": 8,
       "output": 40,
       "cachedInput": null
+    },
+    {
+      "name": "gpt-6-luna-healthcare",
+      "input": 0.1,
+      "output": 0.5,
+      "cachedInput": null
+    },
+    {
+      "name": "gpt-6.1-terra-healthcare",
+      "input": 1,
+      "output": 5,
+      "cachedInput": null
+    },
+    {
+      "name": "gpt-6.3-astra-healthcare",
+      "input": 8,
+      "output": 40,
+      "cachedInput": null
     }
   ],
   "anthropic": [
