@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "gemini": [
     {
       "name": "gemini-3.1-flash-lite-preview",
@@ -911,6 +911,30 @@
       "name": "zai-glm-5-4",
       "input": 1.4,
       "output": 4.4,
+      "cachedInput": null
+    },
+    {
+      "name": "mistral-5-flash",
+      "input": 0.21,
+      "output": 0.6,
+      "cachedInput": null
+    },
+    {
+      "name": "mistral-5-0-flash",
+      "input": 0.21,
+      "output": 0.6,
+      "cachedInput": null
+    },
+    {
+      "name": "mistral-5-nano",
+      "input": 0.105,
+      "output": 0.3,
+      "cachedInput": null
+    },
+    {
+      "name": "mistral-5-0-nano",
+      "input": 0.105,
+      "output": 0.3,
       "cachedInput": null
     }
   ]
