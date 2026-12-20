@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-20",
   "benchmarks": [
     {
       "model": "gemini-3.1-flash-lite-preview",
@@ -202,14 +202,6 @@
       "arena": 84
     },
     {
-      "model": "gemini-4-argon",
-      "provider": "gemini",
-      "mmlu": 80,
-      "code": 82,
-      "reasoning": 83,
-      "arena": 84
-    },
-    {
       "model": "gemini-omni-1.2-flash",
       "provider": "gemini",
       "mmlu": 80,
@@ -243,6 +235,22 @@
     },
     {
       "model": "genie-4",
+      "provider": "gemini",
+      "mmlu": 80,
+      "code": 82,
+      "reasoning": 83,
+      "arena": 84
+    },
+    {
+      "model": "gemini-helium",
+      "provider": "gemini",
+      "mmlu": 80,
+      "code": 82,
+      "reasoning": 83,
+      "arena": 84
+    },
+    {
+      "model": "gemini-4-helium-eap",
       "provider": "gemini",
       "mmlu": 80,
       "code": 82,
@@ -427,22 +435,6 @@
     },
     {
       "model": "gpt-4o-mini-audio-preview-2024-12-17",
-      "provider": "openai",
-      "mmlu": 88,
-      "code": 90,
-      "reasoning": 92,
-      "arena": 93
-    },
-    {
-      "model": "gpt-4o-mini-search-preview",
-      "provider": "openai",
-      "mmlu": 88,
-      "code": 90,
-      "reasoning": 92,
-      "arena": 93
-    },
-    {
-      "model": "gpt-4o-search-preview",
       "provider": "openai",
       "mmlu": 88,
       "code": 90,
@@ -811,6 +803,30 @@
     },
     {
       "model": "gpt-6.3-astra",
+      "provider": "openai",
+      "mmlu": 85,
+      "code": 87,
+      "reasoning": 88,
+      "arena": 89
+    },
+    {
+      "model": "gpt-6-luna-healthcare",
+      "provider": "openai",
+      "mmlu": 85,
+      "code": 87,
+      "reasoning": 88,
+      "arena": 89
+    },
+    {
+      "model": "gpt-6.1-terra-healthcare",
+      "provider": "openai",
+      "mmlu": 85,
+      "code": 87,
+      "reasoning": 88,
+      "arena": 89
+    },
+    {
+      "model": "gpt-6.3-astra-healthcare",
       "provider": "openai",
       "mmlu": 85,
       "code": 87,
@@ -1203,6 +1219,38 @@
     },
     {
       "model": "zai-glm-5-4",
+      "provider": "mistral",
+      "mmlu": 80,
+      "code": 82,
+      "reasoning": 83,
+      "arena": 84
+    },
+    {
+      "model": "mistral-5-flash",
+      "provider": "mistral",
+      "mmlu": 80,
+      "code": 82,
+      "reasoning": 83,
+      "arena": 84
+    },
+    {
+      "model": "mistral-5-0-flash",
+      "provider": "mistral",
+      "mmlu": 80,
+      "code": 82,
+      "reasoning": 83,
+      "arena": 84
+    },
+    {
+      "model": "mistral-5-nano",
+      "provider": "mistral",
+      "mmlu": 80,
+      "code": 82,
+      "reasoning": 83,
+      "arena": 84
+    },
+    {
+      "model": "mistral-5-0-nano",
       "provider": "mistral",
       "mmlu": 80,
       "code": 82,
