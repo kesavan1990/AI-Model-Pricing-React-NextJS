@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "gemini": [
     {
       "name": "gemini-3.1-flash-lite-preview",
@@ -965,6 +965,12 @@
       "name": "mistral-5-0-nano",
       "input": 0.105,
       "output": 0.3,
+      "cachedInput": null
+    },
+    {
+      "name": "deepseek-v4-1-flash-1214",
+      "input": 0.3,
+      "output": 1.2,
       "cachedInput": null
     }
   ]
