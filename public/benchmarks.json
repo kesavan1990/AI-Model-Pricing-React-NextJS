@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-27",
   "benchmarks": [
     {
       "model": "gemini-3.1-flash-lite-preview",
@@ -243,14 +243,6 @@
     },
     {
       "model": "gemini-helium",
-      "provider": "gemini",
-      "mmlu": 80,
-      "code": 82,
-      "reasoning": 83,
-      "arena": 84
-    },
-    {
-      "model": "gemini-4-helium-eap",
       "provider": "gemini",
       "mmlu": 80,
       "code": 82,
@@ -834,6 +826,22 @@
       "arena": 89
     },
     {
+      "model": "gpt-6.3-astra-law",
+      "provider": "openai",
+      "mmlu": 85,
+      "code": 87,
+      "reasoning": 88,
+      "arena": 89
+    },
+    {
+      "model": "gpt-6.2-cyber",
+      "provider": "openai",
+      "mmlu": 85,
+      "code": 87,
+      "reasoning": 88,
+      "arena": 89
+    },
+    {
       "model": "claude-haiku-4-5-20251001",
       "provider": "anthropic",
       "mmlu": 84,
@@ -1008,6 +1016,22 @@
       "code": 87,
       "reasoning": 88,
       "arena": 89
+    },
+    {
+      "model": "claude-opus-5-6",
+      "provider": "anthropic",
+      "mmlu": 89,
+      "code": 91,
+      "reasoning": 93,
+      "arena": 95
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "provider": "anthropic",
+      "mmlu": 87,
+      "code": 89,
+      "reasoning": 90,
+      "arena": 92
     },
     {
       "model": "codestral-2508",
