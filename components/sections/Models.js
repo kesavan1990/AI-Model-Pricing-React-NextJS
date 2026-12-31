@@ -5,6 +5,7 @@ import { usePricing } from '../../context/PricingContext';
 import { getAllModels, getChatModels, getBenchmarkForModelMerged } from '../../src/calculator.js';
 import { MODEL_TYPES, MODEL_TYPE_LABELS } from '../../lib/modelTypes.js';
 import { escapeCsvCell, drawPdfBorderedTable } from '../../src/render.js';
+import { exportTextFile, exportPdfDoc } from '../../src/utils/mobileExport';
 import { CompareModal } from '../pricing-ts/CompareModal';
 import { AI_MODELS } from '../../src/data/models';
 
@@ -57,11 +58,7 @@ export function Models() {
       rows.push([m.name, m.provider, m.contextTier || '—', fmt(m.input), fmt(m.output), m.contextWindow || '—'].map(escapeCsvCell).join(','));
     });
     const csv = '\uFEFF' + rows.join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'ai-model-comparison-' + new Date().toISOString().slice(0, 10) + '.csv';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    exportTextFile('ai-model-comparison-' + new Date().toISOString().slice(0, 10) + '.csv', csv, 'text/csv;charset=utf-8');
     showToast('Comparison exported as CSV.', 'success');
   };
 
@@ -80,7 +77,7 @@ export function Models() {
       const colWidths = [42, 32, 32, 24, 24, 24];
       const rows = list.map((m) => [m.name, m.provider, m.contextTier || '—', fmt(m.input), fmt(m.output), m.contextWindow || '—']);
       drawPdfBorderedTable(doc, 32, headers, rows, colWidths);
-      doc.save('ai-model-comparison-' + new Date().toISOString().slice(0, 10) + '.pdf');
+      await exportPdfDoc(doc, 'ai-model-comparison-' + new Date().toISOString().slice(0, 10) + '.pdf');
       showToast('Comparison exported as PDF.', 'success');
     } catch (_) {
       showToast('PDF export failed.', 'error');

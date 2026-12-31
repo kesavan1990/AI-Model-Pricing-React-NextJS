@@ -5,6 +5,7 @@ import { usePricing } from '../../context/PricingContext';
 import { getAllModels, getChatModels } from '../../src/calculator.js';
 import { getModelType } from '../../lib/modelTypes.js';
 import { escapeCsvCell, drawPdfBorderedTable } from '../../src/render.js';
+import { exportTextFile, exportPdfDoc } from '../../src/utils/mobileExport';
 
 const fmt = (v) => (v === 0 ? 'Free' : '$' + Number(v).toFixed(2));
 
@@ -32,11 +33,7 @@ function useExportPricing() {
       else push('Mistral', m, '—', m.input, m.output, null);
     });
     const csv = '\uFEFF' + rows.join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'ai-pricing-' + new Date().toISOString().slice(0, 10) + '.csv';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    exportTextFile('ai-pricing-' + new Date().toISOString().slice(0, 10) + '.csv', csv, 'text/csv;charset=utf-8');
   };
   const exportPDF = async () => {
     let JsPDF;
@@ -77,7 +74,7 @@ function useExportPricing() {
       else add('Mistral', m, '—', m.input, m.output, null);
     });
     drawPdfBorderedTable(doc, 32, headers, rows, colWidths);
-    doc.save('ai-pricing-' + new Date().toISOString().slice(0, 10) + '.pdf');
+    await exportPdfDoc(doc, 'ai-pricing-' + new Date().toISOString().slice(0, 10) + '.pdf');
   };
   return { exportCSV, exportPDF };
 }

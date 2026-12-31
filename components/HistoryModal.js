@@ -5,6 +5,7 @@ import { usePricing } from '../context/PricingContext';
 import { formatHistoryDate } from '../src/render.js';
 import { dedupeModelsByName } from '../src/pricingService.js';
 import { escapeCsvCell, drawPdfBorderedTable } from '../src/render.js';
+import { exportTextFile, exportPdfDoc } from '../src/utils/mobileExport';
 
 const fmt = (v) => (v === 0 ? 'Free' : '$' + Number(v).toFixed(2));
 
@@ -96,11 +97,7 @@ export function HistoryModal({ open, onClose }) {
       (entry.mistral || []).forEach((m) => rows.push([dateStr, 'Mistral', m.name, m.input, m.output, ''].map(escapeCsvCell).join(',')));
     });
     const csv = '\uFEFF' + rows.join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'ai-pricing-history-' + new Date().toISOString().slice(0, 10) + '.csv';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    exportTextFile('ai-pricing-history-' + new Date().toISOString().slice(0, 10) + '.csv', csv, 'text/csv;charset=utf-8');
     showToast('History exported as CSV.', 'success');
   };
 
@@ -126,7 +123,7 @@ export function HistoryModal({ open, onClose }) {
         (entry.mistral || []).forEach((m) => rows.push([dateStr, 'Mistral', m.name, m.input === 0 ? 'Free' : '$' + Number(m.input).toFixed(2), m.output === 0 ? 'Free' : '$' + Number(m.output).toFixed(2), '—']));
       });
       drawPdfBorderedTable(doc, 22, headers, rows.slice(0, 50), colWidths);
-      doc.save('ai-pricing-history-' + new Date().toISOString().slice(0, 10) + '.pdf');
+      await exportPdfDoc(doc, 'ai-pricing-history-' + new Date().toISOString().slice(0, 10) + '.pdf');
       showToast('History exported as PDF.', 'success');
     } catch (_) {
       showToast('PDF export failed.', 'error');

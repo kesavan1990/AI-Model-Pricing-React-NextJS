@@ -12,6 +12,7 @@ import {
   isArenaEloMetric,
 } from '../../src/benchmarkScales.js';
 import { escapeCsvCell, drawPdfBorderedTable } from '../../src/render.js';
+import { exportTextFile, exportPdfDoc } from '../../src/utils/mobileExport';
 
 const RADAR_COLORS = [
   '#3b82f6', '#ef4444', '#22c55e', '#f97316', '#a855f7', '#06b6d4', '#ec4899', '#eab308', '#f43f5e', '#14b8a6',
@@ -221,11 +222,7 @@ export function Benchmarks() {
       )
     );
     const csv = '\uFEFF' + csvRows.join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'ai-benchmarks-' + new Date().toISOString().slice(0, 10) + '.csv';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    exportTextFile('ai-benchmarks-' + new Date().toISOString().slice(0, 10) + '.csv', csv, 'text/csv;charset=utf-8');
     showToast('Benchmarks exported as CSV.', 'success');
   };
 
@@ -253,7 +250,7 @@ export function Benchmarks() {
         m.costTier,
       ]);
       drawPdfBorderedTable(doc, 32, headers, pdfRows, colWidths);
-      doc.save('ai-benchmarks-' + new Date().toISOString().slice(0, 10) + '.pdf');
+      await exportPdfDoc(doc, 'ai-benchmarks-' + new Date().toISOString().slice(0, 10) + '.pdf');
       showToast('Benchmarks exported as PDF.', 'success');
     } catch (_) {
       showToast('PDF export failed.', 'error');

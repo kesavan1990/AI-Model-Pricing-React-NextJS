@@ -14,6 +14,8 @@ import { AIModel, ModelCostResult } from '../../src/types/pricing';
 import { formatCurrency } from '../../src/lib/calculator';
 import { CLOUD_LABELS, getEnterpriseMetadata } from '../../src/data/enterpriseMetadata';
 import { useWorkload } from '../../context/WorkloadContext';
+import { exportTextFile, exportPdfDoc } from '../../src/utils/mobileExport';
+import { Capacitor } from '@capacitor/core';
 
 interface EnterpriseForecastReportProps {
   costResults: ModelCostResult[];
@@ -107,7 +109,7 @@ export const EnterpriseForecastReport: React.FC<EnterpriseForecastReportProps> =
     }));
   }, [sortedResults, growthRate]);
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
     const header = [
       'Model',
       'Provider',
@@ -126,18 +128,54 @@ export const EnterpriseForecastReport: React.FC<EnterpriseForecastReportProps> =
       item.annualTco.toFixed(2),
       item.annualSaved.toFixed(2),
     ]);
-    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `enterprise-12m-forecast-${workload.currency.toLowerCase()}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const csv = '\uFEFF' + [header.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    await exportTextFile(
+      `enterprise-12m-forecast-${workload.currency.toLowerCase()}.csv`,
+      csv,
+      'text/csv;charset=utf-8;'
+    );
   };
 
-  const handlePrintExecutiveReport = () => {
+  const handlePrintExecutiveReport = async () => {
     if (typeof window === 'undefined' || !activeResult) return;
+
+    // On native Android/iOS (Capacitor), generate a real jsPDF document and open the native Share/Save sheet
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { jsPDF } = await import('jspdf');
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        doc.setFontSize(16);
+        doc.text(String(scenarioName || 'Executive AI FinOps Report'), 14, 18);
+        doc.setFontSize(10);
+        doc.text(
+          `Target Model: ${activeResult.model.name} | Month 1: ${formatCurrency(activeResult.totalMonthlyCost, workload.currency)} | 12-Mo TCO: ${formatCurrency(annualTco, workload.currency)}`,
+          14,
+          26
+        );
+        doc.text(
+          `Workload: ${Number(workload.monthlyRequests).toLocaleString()} reqs/mo | ${workload.inputTokensPerReq} in / ${workload.outputTokensPerReq} out | ${workload.cachedPercentage}% cached | Discount: ${discountPct}% | Growth: +${growthRate}% MoM`,
+          14,
+          32
+        );
+        let y = 44;
+        doc.setFontSize(11);
+        doc.text('Top Compliant Models — 12-Month TCO Comparison', 14, y);
+        y += 8;
+        doc.setFontSize(9);
+        top5Annual.forEach((item, idx) => {
+          doc.text(
+            `${idx + 1}. ${item.result.model.name} (${item.result.model.provider.toUpperCase()}) — M1: ${formatCurrency(item.month1, workload.currency)} | M12: ${formatCurrency(item.month12, workload.currency)} | 12-Mo TCO: ${formatCurrency(item.annualTco, workload.currency)}`,
+            14,
+            y
+          );
+          y += 7;
+        });
+        await exportPdfDoc(doc, `executive-ai-finops-report-${new Date().toISOString().slice(0, 10)}.pdf`);
+        return;
+      } catch (err) {
+        console.error('Native Executive PDF export failed:', err);
+      }
+    }
     const activeFlags = Object.entries(complianceFilters)
       .filter(([, v]) => v)
       .map(([k]) => k.toUpperCase())

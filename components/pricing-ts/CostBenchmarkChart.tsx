@@ -24,6 +24,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
   onMetricChange,
 }) => {
   const [internalMetric, setInternalMetric] = useState<string>('arenaElo');
+  const [viewMode, setViewMode] = useState<'chart' | 'list'>('chart');
   const [hoveredResult, setHoveredResult] = useState<ModelCostResult | null>(null);
   const [selectedResult, setSelectedResult] = useState<ModelCostResult | null>(null);
   const activeResult = hoveredResult || selectedResult;
@@ -119,60 +120,132 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
           </p>
         </div>
 
-        {/* Metric Selector Chips */}
-        <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
-          <button
-            type="button"
-            onClick={() => setMetric('arenaElo')}
-            className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
-              activeMetric === 'arenaElo'
-                ? 'bg-cyan-600 text-white font-semibold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Arena Elo
-          </button>
-          <button
-            type="button"
-            onClick={() => setMetric('mmlu')}
-            className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
-              activeMetric === 'mmlu'
-                ? 'bg-cyan-600 text-white font-semibold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            MMLU
-          </button>
-          <button
-            type="button"
-            onClick={() => setMetric('code')}
-            className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
-              activeMetric === 'code' || activeMetric === 'humanEval'
-                ? 'bg-cyan-600 text-white font-semibold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Coding
-          </button>
-          <button
-            type="button"
-            onClick={() => setMetric('reasoning')}
-            className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
-              activeMetric === 'reasoning' || activeMetric === 'gsm8k'
-                ? 'bg-cyan-600 text-white font-semibold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Math
-          </button>
+        {/* Metric Selector & View Toggle */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+            <button
+              type="button"
+              onClick={() => setMetric('arenaElo')}
+              className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
+                activeMetric === 'arenaElo'
+                  ? 'bg-cyan-600 text-white font-semibold shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Arena Elo
+            </button>
+            <button
+              type="button"
+              onClick={() => setMetric('mmlu')}
+              className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
+                activeMetric === 'mmlu'
+                  ? 'bg-cyan-600 text-white font-semibold shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              MMLU
+            </button>
+            <button
+              type="button"
+              onClick={() => setMetric('code')}
+              className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
+                activeMetric === 'code' || activeMetric === 'humanEval'
+                  ? 'bg-cyan-600 text-white font-semibold shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Coding
+            </button>
+            <button
+              type="button"
+              onClick={() => setMetric('reasoning')}
+              className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
+                activeMetric === 'reasoning' || activeMetric === 'gsm8k'
+                  ? 'bg-cyan-600 text-white font-semibold shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Math
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode('chart')}
+              className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
+                viewMode === 'chart'
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold'
+                  : 'text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              Chart
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
+                viewMode === 'list'
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold'
+                  : 'text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              List View
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Responsive SVG Chart Container */}
+      {viewMode === 'list' ? (
+        <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+          {[...benchmarkModels]
+            .sort((a, b) => (getScore(b) || 0) - (getScore(a) || 0))
+            .map((res, idx) => {
+              const score = getScore(res);
+              const prov = PROVIDERS[res.model.provider];
+              return (
+                <div
+                  key={res.model.id}
+                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-slate-400">#{idx + 1}</span>
+                      <span className="font-bold text-slate-900 dark:text-white truncate">{res.model.name}</span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
+                      {prov?.name || res.model.provider} · In ${res.model.pricing.inputPer1M}/1M · Out ${res.model.pricing.outputPer1M}/1M
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0 font-mono">
+                    <div className="font-bold text-amber-600 dark:text-amber-400 text-sm">
+                      {score}{!isElo ? '%' : ''}
+                    </div>
+                    <div className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-400">
+                      {formatCurrency(res.totalMonthlyCost, currency)}/mo
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      ) : (
+      /* Responsive SVG Chart Container — full readable size on mobile with smooth horizontal pan */
       <div className="relative w-full">
+        <div className="md:hidden text-[11px] font-medium text-cyan-700 dark:text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-2.5 py-1.5 mb-2 flex items-center justify-between">
+          <span>← Swipe chart horizontally to inspect →</span>
+          <button
+            type="button"
+            onClick={() => setViewMode('list')}
+            className="underline font-bold ml-2 shrink-0"
+          >
+            Open List
+          </button>
+        </div>
+        <div className="w-full overflow-x-auto pb-1" style={{ WebkitOverflowScrolling: 'touch' }}>
         <svg
           viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-          className="w-full h-auto select-none"
+          className="w-full h-auto min-w-[680px] md:min-w-0 select-none"
         >
           {/* Quadrant Highlights - Top-Left: High Value / Sweet Spot */}
           <rect
@@ -339,7 +412,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
                       ? (isLight ? '#0369a1' : '#38bdf8')
                       : (isLight ? '#1e293b' : '#cbd5e1')
                   }
-                  fontSize={isHovered ? '11' : '9.5'}
+                  fontSize={isHovered ? '12' : '11'}
                   fontWeight={isHovered || isLight ? 'bold' : 'normal'}
                   className="pointer-events-none transition-all"
                 >
@@ -349,6 +422,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
             );
           })}
         </svg>
+        </div>
 
         {/* Live Hover / Tap Details Box */}
         {activeResult && (
@@ -389,6 +463,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
           <span>Tip: Hover or tap any circle to see full pricing & benchmarks</span>
         </div>
       </div>
+      )}
     </div>
   );
 };

@@ -18,6 +18,7 @@ import {
   PROVIDER_DISPLAY_ORDER,
 } from '../../src/calculator.js';
 import { escapeCsvCell, drawPdfBorderedTable } from '../../src/render.js';
+import { exportTextFile, exportPdfDoc } from '../../src/utils/mobileExport';
 import { PipelineCalculator } from '../pricing-ts/PipelineCalculator';
 import { AI_MODELS } from '../../src/data/models';
 
@@ -230,11 +231,7 @@ export function Calculators() {
       return;
     }
     const csv = '\uFEFF' + rows.map((r) => r.map(escapeCsvCell).join(',')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'ai-calculator-' + new Date().toISOString().slice(0, 10) + '.csv';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    exportTextFile('ai-calculator-' + new Date().toISOString().slice(0, 10) + '.csv', csv, 'text/csv;charset=utf-8');
     showToast('Calculator result exported as CSV.', 'success');
   };
 
@@ -269,7 +266,7 @@ export function Calculators() {
         const rows = last.data.rows.slice(0, 20).map((r) => [r.name, r.provider, r.costPerReq?.toFixed(4), r.dailyCost?.toFixed(2), r.monthlyCost?.toFixed(2), r.perAnnum?.toFixed(2)]);
         drawPdfBorderedTable(doc, 30, ['Model', 'Provider', 'Cost/req', 'Daily', 'Monthly', 'Per annum'], rows, [35, 30, 28, 28, 28, 28]);
       }
-      doc.save('ai-calculator-' + new Date().toISOString().slice(0, 10) + '.pdf');
+      await exportPdfDoc(doc, 'ai-calculator-' + new Date().toISOString().slice(0, 10) + '.pdf');
       showToast('Calculator result exported as PDF.', 'success');
     } catch (_) {
       showToast('PDF export failed.', 'error');
