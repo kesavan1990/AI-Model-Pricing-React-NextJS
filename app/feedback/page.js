@@ -1,37 +1,43 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
-import { MessageSquare, Send, CheckCircle2, ShieldCheck, Mail } from 'lucide-react';
+import { MessageSquare, Send, CheckCircle2, ShieldCheck, Mail, Copy, Check } from 'lucide-react';
 
-const FORMSUBMIT_ACTION = 'https://formsubmit.co/kesavan.tptc@gmail.com';
-const LIVE_FEEDBACK_URL = 'https://kesavan1990.github.io/ai-model-pricing-finops/feedback/?sent=1';
+const SUPPORT_EMAIL = 'kesavan.tptc@gmail.com';
 
 export default function FeedbackPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [category, setCategory] = useState('Pricing Correction');
   const [message, setMessage] = useState('');
-  const [sent, setSent] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [nextUrl, setNextUrl] = useState(LIVE_FEEDBACK_URL);
+  const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('sent') === '1') {
-      setSent(true);
-    }
-    if (window.location.origin && window.location.origin.startsWith('http')) {
-      setNextUrl(`${window.location.origin}${window.location.pathname}?sent=1`);
-    }
-  }, []);
+  const subjectText = `[AI Model Pricing & FinOps] ${category}`;
+  const bodyText = `Name: ${name.trim() || 'Anonymous'}\nReply Email: ${email.trim() || 'Not provided'}\nTopic: ${category}\n\nMessage:\n${message.trim()}`;
 
-  const mailtoFallbackHref = `mailto:kesavan.tptc@gmail.com?subject=${encodeURIComponent(
-    `[AI Model Pricing & FinOps] ${category}`
-  )}&body=${encodeURIComponent(
-    `Name: ${name || 'N/A'}\nReply Email: ${email || 'N/A'}\nCategory: ${category}\n\n${message}`
-  )}`;
+  const mailtoHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
+  const gmailWebHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SUPPORT_EMAIL)}&su=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!message.trim() || message.trim().length < 5) return;
+    setSubmitted(true);
+    // Opens native Email / Gmail app directly on Android & Desktop with zero third-party server dependency
+    if (typeof window !== 'undefined') {
+      window.location.href = mailtoHref;
+    }
+  };
+
+  const handleCopy = () => {
+    const fullText = `To: ${SUPPORT_EMAIL}\nSubject: ${subjectText}\n\n${bodyText}`;
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(fullText).catch(() => {});
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <DashboardLayout>
@@ -51,40 +57,58 @@ export default function FeedbackPage() {
         </div>
 
         <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm">
-          {sent ? (
-            <div className="py-8 text-center space-y-3">
+          {submitted ? (
+            <div className="py-6 text-center space-y-4">
               <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Thank you for your feedback!</h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                Your message has been submitted to the developer team. We review all pricing corrections, bug reports, and feature requests.
-              </p>
+              <div className="space-y-1">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">Ready to Send in Your Mail App</h2>
+                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                  Your message has been pre-filled for your email app. If it didn&apos;t open automatically, use Gmail Web or copy the formatted message below.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <a
+                  href={gmailWebHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Open in Gmail Web</span>
+                </a>
+
+                <a
+                  href={mailtoHref}
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Retry Mail App</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copied ? 'Copied!' : 'Copy Message'}</span>
+                </button>
+              </div>
+
               <button
                 type="button"
                 onClick={() => {
-                  setSent(false);
-                  if (typeof window !== 'undefined') {
-                    window.history.replaceState(null, '', window.location.pathname);
-                  }
+                  setSubmitted(false);
+                  setMessage('');
                 }}
-                className="mt-2 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition"
+                className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline"
               >
-                Send Another Message
+                Write another message
               </button>
             </div>
           ) : (
-            <form
-              action={FORMSUBMIT_ACTION}
-              method="POST"
-              onSubmit={() => setSubmitting(true)}
-              className="space-y-4 text-xs"
-            >
-              {/* FormSubmit configuration (standard HTML POST avoids CORS blocks on Web & Android WebView) */}
-              <input type="hidden" name="_subject" value={`[AI Model Pricing & FinOps] ${category}`} />
-              <input type="hidden" name="_template" value="table" />
-              <input type="hidden" name="_captcha" value="false" />
-              <input type="hidden" name="_next" value={nextUrl} />
-              <input type="text" name="_honey" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
-
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -92,7 +116,6 @@ export default function FeedbackPage() {
                   </label>
                   <input
                     type="text"
-                    name="name"
                     maxLength={80}
                     placeholder="e.g., Alex"
                     value={name}
@@ -107,7 +130,6 @@ export default function FeedbackPage() {
                   </label>
                   <input
                     type="email"
-                    name="email"
                     maxLength={120}
                     placeholder="you@company.com"
                     value={email}
@@ -122,7 +144,6 @@ export default function FeedbackPage() {
                   Topic
                 </label>
                 <select
-                  name="category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold"
@@ -140,7 +161,6 @@ export default function FeedbackPage() {
                   Message *
                 </label>
                 <textarea
-                  name="message"
                   required
                   minLength={5}
                   rows={5}
@@ -153,27 +173,17 @@ export default function FeedbackPage() {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-                  <span className="inline-flex items-center space-x-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>Used only to respond to your inquiry.</span>
-                  </span>
-                  <a
-                    href={mailtoFallbackHref}
-                    className="inline-flex items-center space-x-1 text-cyan-600 dark:text-cyan-400 hover:underline font-medium"
-                  >
-                    <Mail className="w-3.5 h-3.5" />
-                    <span>Or send via Email app</span>
-                  </a>
-                </div>
+                <span className="inline-flex items-center space-x-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Opens your pre-filled Email / Gmail app directly.</span>
+                </span>
 
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-60 text-white text-xs font-bold shadow-sm transition"
+                  className="inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-sm transition"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{submitting ? 'Sending...' : 'Submit Feedback'}</span>
+                  <span>Send Feedback</span>
                 </button>
               </div>
             </form>
