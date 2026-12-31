@@ -3,6 +3,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const STORAGE_KEY = 'ai_pricing_global_workload_v1';
+const ALLOWED_CURRENCIES = new Set(['USD', 'EUR', 'GBP', 'INR', 'JPY']);
+const ALLOWED_CLOUDS = new Set(['all', 'aws-bedrock', 'azure-foundry', 'google-vertex', 'direct']);
 
 export const DEFAULT_WORKLOAD = {
   inputTokensPerReq: 1000,
@@ -104,8 +106,14 @@ export function WorkloadProvider({ children }) {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.workload) nextWorkload = { ...nextWorkload, ...parsed.workload };
-        if (parsed.cloudFilter) nextCloud = parsed.cloudFilter;
+        if (parsed.workload) {
+          nextWorkload = {
+            ...nextWorkload,
+            ...parsed.workload,
+            currency: ALLOWED_CURRENCIES.has(parsed.workload.currency) ? parsed.workload.currency : nextWorkload.currency,
+          };
+        }
+        if (parsed.cloudFilter && ALLOWED_CLOUDS.has(parsed.cloudFilter)) nextCloud = parsed.cloudFilter;
         if (parsed.complianceFilters) nextCompliance = { ...nextCompliance, ...parsed.complianceFilters };
       }
     } catch (_) {}
@@ -117,10 +125,16 @@ export function WorkloadProvider({ children }) {
       if (params.has('cache')) nextWorkload.cachedPercentage = Math.min(95, Math.max(0, Number(params.get('cache')) || 0));
       if (params.has('req')) nextWorkload.monthlyRequests = Math.max(100, Number(params.get('req')) || nextWorkload.monthlyRequests);
       if (params.has('batch')) nextWorkload.useBatchPricing = params.get('batch') === '1' || params.get('batch') === 'true';
-      if (params.has('cur')) nextWorkload.currency = params.get('cur');
+      if (params.has('cur')) {
+        const cur = String(params.get('cur')).toUpperCase();
+        if (ALLOWED_CURRENCIES.has(cur)) nextWorkload.currency = cur;
+      }
       if (params.has('disc')) nextWorkload.enterpriseDiscountPct = Math.min(50, Math.max(0, Number(params.get('disc')) || 0));
       if (params.has('growth')) nextWorkload.monthlyGrowthRatePct = Math.min(50, Math.max(0, Number(params.get('growth')) || 0));
-      if (params.has('cloud')) nextCloud = params.get('cloud');
+      if (params.has('cloud')) {
+        const cloud = String(params.get('cloud'));
+        if (ALLOWED_CLOUDS.has(cloud)) nextCloud = cloud;
+      }
     } catch (_) {}
 
     setWorkloadState(nextWorkload);

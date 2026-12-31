@@ -228,7 +228,7 @@ export function Overview({ showOnlyPricing = false }) {
       <section className="page-section" id="section-pricing">
         <h2 className="section-title">📊 Current pricing</h2>
         <p className="section-subtitle">
-          API pricing per 1M tokens from <a href="https://vizra.ai/api/v1/pricing/ai-models" target="_blank" rel="noopener" className="source-link">Vizra</a> (Gemini, OpenAI, Anthropic, Mistral). Use Export to download CSV or PDF.
+          API pricing per 1M tokens from <a href="https://vizra.ai/api/v1/pricing/ai-models" target="_blank" rel="noopener noreferrer" className="source-link">Vizra</a> (Gemini, OpenAI, Anthropic, Mistral). Use Export to download CSV or PDF.
         </p>
         <div className="pricing-section-header">
           <span className="section-label">Gemini · OpenAI · Anthropic · Mistral</span>

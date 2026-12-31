@@ -20,6 +20,21 @@ interface EnterpriseForecastReportProps {
   filteredModels: AIModel[];
 }
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeCsvCell(value: unknown): string {
+  const s = String(value ?? '');
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export const EnterpriseForecastReport: React.FC<EnterpriseForecastReportProps> = ({
   costResults,
   filteredModels,
@@ -103,9 +118,9 @@ export const EnterpriseForecastReport: React.FC<EnterpriseForecastReportProps> =
       'Annual Enterprise Discount Saved',
     ];
     const rows = top5Annual.map((item) => [
-      `"${item.result.model.name}"`,
-      item.result.model.provider,
-      `"${item.meta.clouds.map((c) => CLOUD_LABELS[c].short).join(' / ')}"`,
+      sanitizeCsvCell(item.result.model.name),
+      sanitizeCsvCell(item.result.model.provider),
+      sanitizeCsvCell(item.meta.clouds.map((c) => CLOUD_LABELS[c].short).join(' / ')),
       item.month1.toFixed(2),
       item.month12.toFixed(2),
       item.annualTco.toFixed(2),
@@ -133,16 +148,26 @@ export const EnterpriseForecastReport: React.FC<EnterpriseForecastReportProps> =
       day: 'numeric',
     });
 
+    const safeScenario = escapeHtml(scenarioName);
+    const safeModelName = escapeHtml(activeResult.model.name);
+    const safeCloud = escapeHtml(
+      cloudFilter === 'all'
+        ? 'All Approved Clouds'
+        : CLOUD_LABELS[cloudFilter as keyof typeof CLOUD_LABELS]?.label || 'All Approved Clouds'
+    );
+    const safeFlags = escapeHtml(activeFlags);
+    const safeCurrency = escapeHtml(workload.currency);
+
     const tableRowsHtml = top5Annual
       .map(
         (item) => `
         <tr>
-          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-weight:600;">${item.result.model.name}</td>
-          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;">${item.result.model.provider}</td>
-          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:11px;">${item.meta.clouds.map((c) => CLOUD_LABELS[c].short).join(', ')}</td>
-          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;">${formatCurrency(item.month1, workload.currency)}</td>
-          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;">${formatCurrency(item.month12, workload.currency)}</td>
-          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;font-weight:700;">${formatCurrency(item.annualTco, workload.currency)}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-weight:600;">${escapeHtml(item.result.model.name)}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;">${escapeHtml(item.result.model.provider)}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:11px;">${escapeHtml(item.meta.clouds.map((c) => CLOUD_LABELS[c].short).join(', '))}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;">${escapeHtml(formatCurrency(item.month1, workload.currency))}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;">${escapeHtml(formatCurrency(item.month12, workload.currency))}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;font-weight:700;">${escapeHtml(formatCurrency(item.annualTco, workload.currency))}</td>
         </tr>`
       )
       .join('');
@@ -150,7 +175,8 @@ export const EnterpriseForecastReport: React.FC<EnterpriseForecastReportProps> =
     const html = `<!DOCTYPE html>
 <html>
 <head>
-  <title>Executive AI FinOps Report — ${scenarioName}</title>
+  <meta charset="utf-8" />
+  <title>Executive AI FinOps Report — ${safeScenario}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; padding: 32px; max-width: 900px; margin: 0 auto; }
     .header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 24px; }
@@ -170,22 +196,22 @@ export const EnterpriseForecastReport: React.FC<EnterpriseForecastReportProps> =
   <div class="header">
     <div>
       <span class="badge">EXECUTIVE AI FINOPS BUSINESS CASE</span>
-      <h1 style="margin:8px 0 4px 0;font-size:22px;">${scenarioName}</h1>
-      <div style="font-size:12px;color:#475569;">Prepared on ${dateStr} • Primary Target Model: <strong>${activeResult.model.name}</strong></div>
+      <h1 style="margin:8px 0 4px 0;font-size:22px;">${safeScenario}</h1>
+      <div style="font-size:12px;color:#475569;">Prepared on ${escapeHtml(dateStr)} • Primary Target Model: <strong>${safeModelName}</strong></div>
     </div>
     <button class="no-print" onclick="window.print()" style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;">Print / Save as PDF</button>
   </div>
 
   <div class="meta-box">
-    <strong>Workload Assumptions:</strong> ${Number(workload.monthlyRequests).toLocaleString()} Month-1 Requests • ${workload.inputTokensPerReq} Input Tokens / ${workload.outputTokensPerReq} Output Tokens per Request • ${workload.cachedPercentage}% Prompt Cache Hit Rate • Batch API: ${workload.useBatchPricing ? 'Enabled' : 'Disabled'}<br/>
-    <strong>Enterprise Governance:</strong> Cloud Filter: ${cloudFilter === 'all' ? 'All Approved Clouds' : CLOUD_LABELS[cloudFilter as keyof typeof CLOUD_LABELS]?.label || cloudFilter} • Compliance Requirements: ${activeFlags} • Negotiated Enterprise Discount: ${discountPct}% • Traffic Growth: +${growthRate}% MoM
+    <strong>Workload Assumptions:</strong> ${escapeHtml(Number(workload.monthlyRequests).toLocaleString())} Month-1 Requests • ${escapeHtml(workload.inputTokensPerReq)} Input Tokens / ${escapeHtml(workload.outputTokensPerReq)} Output Tokens per Request • ${escapeHtml(workload.cachedPercentage)}% Prompt Cache Hit Rate • Batch API: ${workload.useBatchPricing ? 'Enabled' : 'Disabled'}<br/>
+    <strong>Enterprise Governance:</strong> Cloud Filter: ${safeCloud} • Compliance Requirements: ${safeFlags} • Negotiated Enterprise Discount: ${escapeHtml(discountPct)}% • Traffic Growth: +${escapeHtml(growthRate)}% MoM
   </div>
 
   <div class="grid">
-    <div class="card"><div class="card-label">Month 1 Spend</div><div class="card-val">${formatCurrency(activeResult.totalMonthlyCost, workload.currency)}</div></div>
-    <div class="card"><div class="card-label">Month 12 Run-Rate</div><div class="card-val">${formatCurrency(month12Cost, workload.currency)}</div></div>
-    <div class="card"><div class="card-label">12-Month Annual TCO</div><div class="card-val" style="color:#0284c7;">${formatCurrency(annualTco, workload.currency)}</div></div>
-    <div class="card"><div class="card-label">Annual Discount Saved</div><div class="card-val" style="color:#059669;">${formatCurrency(annualDiscountSaved, workload.currency)}</div></div>
+    <div class="card"><div class="card-label">Month 1 Spend</div><div class="card-val">${escapeHtml(formatCurrency(activeResult.totalMonthlyCost, workload.currency))}</div></div>
+    <div class="card"><div class="card-label">Month 12 Run-Rate</div><div class="card-val">${escapeHtml(formatCurrency(month12Cost, workload.currency))}</div></div>
+    <div class="card"><div class="card-label">12-Month Annual TCO</div><div class="card-val" style="color:#0284c7;">${escapeHtml(formatCurrency(annualTco, workload.currency))}</div></div>
+    <div class="card"><div class="card-label">Annual Discount Saved</div><div class="card-val" style="color:#059669;">${escapeHtml(formatCurrency(annualDiscountSaved, workload.currency))}</div></div>
   </div>
 
   <h2 style="font-size:15px;margin-bottom:6px;">Top Compliant Model Alternatives (12-Month TCO Comparison)</h2>
@@ -204,27 +230,24 @@ export const EnterpriseForecastReport: React.FC<EnterpriseForecastReportProps> =
   </table>
 
   <div class="footer">
-    <span>Generated by AI Model Pricing Intelligence Dashboard</span>
-    <span>Currency: ${workload.currency} • Compliant Models Evaluated: ${filteredModels.length}</span>
+    <span>Generated by AI Model Pricing &amp; FinOps Calculator</span>
+    <span>Currency: ${safeCurrency} • Compliant Models Evaluated: ${escapeHtml(filteredModels.length)}</span>
   </div>
 </body>
 </html>`;
 
-    const win = window.open('', '_blank', 'width=960,height=800');
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+    const blobUrl = URL.createObjectURL(blob);
+    const win = window.open(blobUrl, '_blank', 'noopener,noreferrer');
     if (win) {
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
-      setTimeout(() => win.print(), 300);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
     } else {
       // Mobile WebView / Play Store fallback: download standalone HTML report directly
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
+      a.href = blobUrl;
       a.download = `executive-ai-finops-report.html`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
     }
   };
 
