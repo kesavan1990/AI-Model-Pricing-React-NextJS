@@ -13,6 +13,7 @@
     "test:pipeline": "node scripts/test-pipeline-invariants.js"
   },
   "devDependencies": {
+    "@capacitor/cli": "6.2.0",
     "@types/node": "^20.11.0",
     "@types/react": "^18.2.48",
     "@types/react-dom": "^18.2.18",
@@ -22,6 +23,8 @@
     "typescript": "^5.6.2"
   },
   "dependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/core": "6.2.0",
     "ajv": "^8.12.0",
     "chart.js": "^4.4.1",
     "cheerio": "^1.0.0",

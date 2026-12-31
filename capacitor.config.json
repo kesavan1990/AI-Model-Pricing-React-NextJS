@@ -2,7 +2,6 @@
   "appId": "com.kesavan.aifinops.pricing",
   "appName": "AI Model Pricing & FinOps",
   "webDir": "out",
-  "bundledWebRuntime": false,
   "android": {
     "backgroundColor": "#0f172a",
     "allowMixedContent": false,

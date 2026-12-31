@@ -1,0 +1,55 @@
+name: Build Android App Bundle (Play Store)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Next.js static bundle (no basePath for Android)
+        env:
+          NEXT_PUBLIC_BASE_PATH: ''
+        run: npm run build
+
+      - name: Sync Capacitor Android assets
+        run: npx cap sync android
+
+      - name: Build Android Release App Bundle (.aab) & Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleDebug
+
+      - name: Upload Play Store App Bundle (.aab)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-model-pricing-playstore-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+
+      - name: Upload Test APK (.apk)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-model-pricing-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
