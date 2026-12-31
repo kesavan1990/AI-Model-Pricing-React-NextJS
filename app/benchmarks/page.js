@@ -1,80 +1,30 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { CostBenchmarkChart } from '../../components/pricing-ts/CostBenchmarkChart';
 import { CostBreakdownChart } from '../../components/pricing-ts/CostBreakdownChart';
+import { EnterpriseFilterBar } from '../../components/pricing-ts/EnterpriseFilterBar';
 import { AI_MODELS } from '../../src/data/models';
+import { filterModelsByEnterprise } from '../../src/data/enterpriseMetadata';
 import { calculateAllModelCosts } from '../../src/lib/calculator';
-import { Activity, BarChart3, HelpCircle, Sparkles, Layers, Sliders, CheckCircle2, TrendingUp } from 'lucide-react';
+import { useWorkload } from '../../context/WorkloadContext';
+import { Activity, HelpCircle, Sparkles } from 'lucide-react';
 
 export default function BenchmarksPage() {
   const [metric, setMetric] = useState('mmlu');
   const [showGuide, setShowGuide] = useState(true);
-  const [config, setConfig] = useState({
-    inputTokensPerReq: 1000,
-    outputTokensPerReq: 500,
-    cachedPercentage: 30,
-    monthlyRequests: 100000,
-    useBatchPricing: false,
-    currency: 'USD',
-  });
+  const { workload, cloudFilter, complianceFilters } = useWorkload();
 
-  const costResults = calculateAllModelCosts(AI_MODELS, config);
+  const filteredModels = useMemo(
+    () => filterModelsByEnterprise(AI_MODELS, cloudFilter, complianceFilters),
+    [cloudFilter, complianceFilters]
+  );
 
-  const applyPreset = (preset) => {
-    switch (preset) {
-      case 'support':
-        setConfig({
-          inputTokensPerReq: 800,
-          outputTokensPerReq: 300,
-          cachedPercentage: 20,
-          monthlyRequests: 250000,
-          useBatchPricing: false,
-          currency: config.currency,
-        });
-        break;
-      case 'rag':
-        setConfig({
-          inputTokensPerReq: 12000,
-          outputTokensPerReq: 600,
-          cachedPercentage: 70,
-          monthlyRequests: 50000,
-          useBatchPricing: false,
-          currency: config.currency,
-        });
-        break;
-      case 'copilot':
-        setConfig({
-          inputTokensPerReq: 4000,
-          outputTokensPerReq: 1200,
-          cachedPercentage: 40,
-          monthlyRequests: 150000,
-          useBatchPricing: false,
-          currency: config.currency,
-        });
-        break;
-      case 'batch':
-        setConfig({
-          inputTokensPerReq: 25000,
-          outputTokensPerReq: 2000,
-          cachedPercentage: 10,
-          monthlyRequests: 20000,
-          useBatchPricing: true,
-          currency: config.currency,
-        });
-        break;
-      default:
-        setConfig({
-          inputTokensPerReq: 1000,
-          outputTokensPerReq: 500,
-          cachedPercentage: 30,
-          monthlyRequests: 100000,
-          useBatchPricing: false,
-          currency: config.currency,
-        });
-    }
-  };
+  const costResults = useMemo(
+    () => calculateAllModelCosts(filteredModels.length > 0 ? filteredModels : AI_MODELS, workload),
+    [filteredModels, workload]
+  );
 
   return (
     <DashboardLayout>
@@ -157,65 +107,25 @@ export default function BenchmarksPage() {
           </div>
         )}
 
-        {/* Workload Simulation Bar */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center space-x-3 text-xs">
-            <Sliders className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-            <div>
-              <span className="font-bold text-slate-800 dark:text-slate-200">Simulation Baseline: </span>
-              <span className="text-slate-600 dark:text-slate-400 font-mono">
-                {config.monthlyRequests.toLocaleString()} reqs/mo • {config.inputTokensPerReq} in / {config.outputTokensPerReq} out tokens • {config.cachedPercentage}% cached
-                {config.useBatchPricing ? ' • Batch (50% Off)' : ''}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center space-x-2 text-xs overflow-x-auto pb-1 md:pb-0">
-            <span className="text-slate-500 font-semibold text-[11px]">Presets:</span>
-            <button
-              onClick={() => applyPreset('default')}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition text-[11px] font-medium"
-            >
-              Standard
-            </button>
-            <button
-              onClick={() => applyPreset('support')}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition text-[11px] font-medium"
-            >
-              Support Bot
-            </button>
-            <button
-              onClick={() => applyPreset('rag')}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition text-[11px] font-medium"
-            >
-              RAG Pipeline
-            </button>
-            <button
-              onClick={() => applyPreset('copilot')}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition text-[11px] font-medium"
-            >
-              Code Copilot
-            </button>
-            <button
-              onClick={() => applyPreset('batch')}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition text-[11px] font-medium"
-            >
-              Batch Docs
-            </button>
-          </div>
-        </div>
+        {/* Global Synced Workload, Cloud VPC & Compliance Filter Bar */}
+        <EnterpriseFilterBar
+          totalModelsCount={AI_MODELS.length}
+          filteredModelsCount={filteredModels.length}
+          compact={true}
+        />
 
         {/* Charts Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <CostBenchmarkChart
-            models={AI_MODELS}
+            models={filteredModels.length > 0 ? filteredModels : AI_MODELS}
             costResults={costResults}
+            currency={workload.currency}
             selectedMetric={metric}
             onMetricChange={setMetric}
           />
           <CostBreakdownChart
             costResults={costResults.slice(0, 10)}
-            currency={config.currency}
+            currency={workload.currency}
           />
         </div>
       </div>

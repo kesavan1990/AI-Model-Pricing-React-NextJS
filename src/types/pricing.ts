@@ -67,6 +67,22 @@ export interface AIModel {
   isPopular?: boolean;
 }
 
+export type CloudPlatform = 'aws-bedrock' | 'azure-foundry' | 'google-vertex' | 'direct';
+
+export interface ComplianceFlags {
+  soc2: boolean;
+  hipaa: boolean;
+  zdr: boolean;
+  euResidency: boolean;
+}
+
+export interface EnterpriseMetadata {
+  clouds: CloudPlatform[];
+  compliance: ComplianceFlags;
+  isOpenWeights?: boolean;
+  recommendedGpu?: string;
+}
+
 /**
  * Parameters for calculation
  */
@@ -77,6 +93,8 @@ export interface CalculationConfig {
   monthlyRequests: number;
   useBatchPricing: boolean;
   currency: 'USD' | 'EUR' | 'GBP' | 'INR' | 'JPY';
+  enterpriseDiscountPct?: number; // 0 to 50%
+  monthlyGrowthRatePct?: number; // 0 to 50% MoM
 }
 
 /**
@@ -91,6 +109,7 @@ export interface ModelCostResult {
   totalMonthlyCost: number;
   savingsFromCaching: number;
   savingsFromBatch: number;
+  savingsFromEnterpriseDiscount?: number;
 }
 
 export type CurrencyRates = Record<'USD' | 'EUR' | 'GBP' | 'INR' | 'JPY', { rate: number; symbol: string }>;

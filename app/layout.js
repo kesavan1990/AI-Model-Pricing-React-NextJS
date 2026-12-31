@@ -2,6 +2,7 @@ import './tailwind.css';
 import '../css/styles.css';
 import { ThemeProvider } from '../context/ThemeContext';
 import { PricingProvider } from '../context/PricingContext';
+import { WorkloadProvider } from '../context/WorkloadContext';
 import { ThemeInit } from '../components/ThemeInit';
 import { NavigationProgress } from '../components/NavigationProgress';
 
@@ -24,7 +25,9 @@ export default function RootLayout({ children }) {
         <ThemeInit />
         <NavigationProgress />
         <ThemeProvider>
-          <PricingProvider>{children}</PricingProvider>
+          <PricingProvider>
+            <WorkloadProvider>{children}</WorkloadProvider>
+          </PricingProvider>
         </ThemeProvider>
       </body>
     </html>

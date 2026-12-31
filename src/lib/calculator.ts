@@ -11,10 +11,12 @@ export const CURRENCY_RATES: CurrencyRates = {
 export const DEFAULT_CONFIG: CalculationConfig = {
   inputTokensPerReq: 1000,
   outputTokensPerReq: 500,
-  cachedPercentage: 0,
+  cachedPercentage: 30,
   monthlyRequests: 100000,
   useBatchPricing: false,
   currency: 'USD',
+  enterpriseDiscountPct: 0,
+  monthlyGrowthRatePct: 10,
 };
 
 /**
@@ -51,10 +53,13 @@ function calculateSingleModelCost(
     monthlyRequests = 100000,
     useBatchPricing = false,
     currency = 'USD',
+    enterpriseDiscountPct = 0,
   } = config;
 
   const rateObj = CURRENCY_RATES[currency] || CURRENCY_RATES.USD;
   const currencyMultiplier = rateObj.rate;
+  const clampedDiscount = Math.min(50, Math.max(0, enterpriseDiscountPct || 0));
+  const discountFactor = 1 - clampedDiscount / 100;
 
   const pricing = model?.pricing || { inputPer1M: 1.0, outputPer1M: 3.0 };
 
@@ -82,20 +87,22 @@ function calculateSingleModelCost(
   const reqOutputCostUSD = (outputTokensPerReq / 1_000_000) * baseOutputPer1M;
   const reqTotalCostUSD = reqInputCostUSD + reqCachedCostUSD + reqOutputCostUSD;
 
-  // Monthly totals with currency conversion
-  const monthlyInputCost = reqInputCostUSD * monthlyRequests * currencyMultiplier;
-  const monthlyCachedCost = reqCachedCostUSD * monthlyRequests * currencyMultiplier;
-  const monthlyOutputCost = reqOutputCostUSD * monthlyRequests * currencyMultiplier;
-  const totalMonthlyCost = reqTotalCostUSD * monthlyRequests * currencyMultiplier;
-  const costPerRequest = reqTotalCostUSD * currencyMultiplier;
+  // Monthly totals with currency conversion and negotiated enterprise discount
+  const preDiscountMonthlyTotal = reqTotalCostUSD * monthlyRequests * currencyMultiplier;
+  const monthlyInputCost = reqInputCostUSD * monthlyRequests * currencyMultiplier * discountFactor;
+  const monthlyCachedCost = reqCachedCostUSD * monthlyRequests * currencyMultiplier * discountFactor;
+  const monthlyOutputCost = reqOutputCostUSD * monthlyRequests * currencyMultiplier * discountFactor;
+  const totalMonthlyCost = preDiscountMonthlyTotal * discountFactor;
+  const costPerRequest = reqTotalCostUSD * currencyMultiplier * discountFactor;
+  const savingsFromEnterpriseDiscount = Math.max(0, preDiscountMonthlyTotal - totalMonthlyCost);
 
   // Calculate potential savings from Caching & Batch API
   const unoptimizedInputCostUSD = (inputTokensPerReq / 1_000_000) * pricing.inputPer1M;
   const unoptimizedTotalCostUSD = (unoptimizedInputCostUSD + (outputTokensPerReq / 1_000_000) * pricing.outputPer1M) * monthlyRequests;
   
-  const savingsFromCaching = Math.max(0, (unoptimizedInputCostUSD * monthlyRequests - (reqInputCostUSD + reqCachedCostUSD) * monthlyRequests)) * currencyMultiplier;
+  const savingsFromCaching = Math.max(0, (unoptimizedInputCostUSD * monthlyRequests - (reqInputCostUSD + reqCachedCostUSD) * monthlyRequests)) * currencyMultiplier * discountFactor;
   const savingsFromBatch = useBatchPricing && model?.supportsBatchApi
-    ? Math.max(0, unoptimizedTotalCostUSD - reqTotalCostUSD * monthlyRequests) * currencyMultiplier
+    ? Math.max(0, unoptimizedTotalCostUSD - reqTotalCostUSD * monthlyRequests) * currencyMultiplier * discountFactor
     : 0;
 
   return {
@@ -107,6 +114,7 @@ function calculateSingleModelCost(
     totalMonthlyCost,
     savingsFromCaching,
     savingsFromBatch,
+    savingsFromEnterpriseDiscount,
   };
 }
 

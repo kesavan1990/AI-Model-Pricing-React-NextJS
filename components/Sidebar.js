@@ -21,6 +21,7 @@ export function Sidebar({ onOpenHistory }) {
     { href: '/calculator/', label: 'Calculator' },
     { href: '/comparison/', label: 'Comparison' },
     { href: '/benchmarks/', label: 'Benchmarks' },
+    { href: '/enterprise/', label: 'Enterprise FinOps' },
     { href: '/value-analysis/', label: 'Value Analysis' },
     { href: '/recommend/', label: 'Recommend' },
   ];
