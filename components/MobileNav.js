@@ -15,6 +15,7 @@ import {
   TrendingUp,
   History,
   ShieldCheck,
+  MessageSquare,
 } from 'lucide-react';
 
 function normalizePath(p) {
@@ -50,6 +51,7 @@ export function MobileNav({ onOpenHistory }) {
     { href: '/comparison/', label: 'Model Comparison', icon: GitCompare },
     { href: '/value-analysis/', label: 'Value Analysis', icon: TrendingUp },
     { href: '/recommend/', label: 'AI Recommender', icon: Sparkles },
+    { href: '/feedback/', label: 'Feedback & Support', icon: MessageSquare },
     { href: '/privacy/', label: 'Privacy Policy', icon: ShieldCheck },
   ];
 

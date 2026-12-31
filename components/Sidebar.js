@@ -24,6 +24,8 @@ export function Sidebar({ onOpenHistory }) {
     { href: '/enterprise/', label: 'Enterprise FinOps' },
     { href: '/value-analysis/', label: 'Value Analysis' },
     { href: '/recommend/', label: 'Recommend' },
+    { href: '/feedback/', label: 'Feedback' },
+    { href: '/privacy/', label: 'Privacy Policy' },
   ];
 
   const handleNavClick = (e, href) => {

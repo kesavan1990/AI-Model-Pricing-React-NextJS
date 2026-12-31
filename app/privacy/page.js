@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { ShieldCheck } from 'lucide-react';
 
@@ -54,18 +55,17 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">5. Contact</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">5. Contact &amp; Feedback</h2>
             <p>
-              For privacy questions, data inquiries, or pricing corrections, please open an issue on the project repository at{' '}
-              <a
-                href="https://github.com/kesavan1990/ai-model-pricing-finops"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-cyan-600 dark:text-cyan-400 underline"
+              For privacy questions, data inquiries, or pricing corrections, please submit a message through our{' '}
+              <Link
+                href="/feedback/"
+                prefetch={false}
+                className="text-cyan-600 dark:text-cyan-400 underline font-semibold"
               >
-                github.com/kesavan1990/ai-model-pricing-finops
-              </a>
-              .
+                Feedback &amp; Support Form
+              </Link>
+              , or reach out via the Developer Contact email listed on our Google Play Store app page.
             </p>
           </section>
         </div>
