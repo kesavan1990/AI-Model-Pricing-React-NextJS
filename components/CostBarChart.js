@@ -198,7 +198,7 @@ export function CostBarChart({ models, modelsForProviderSummary, selectedProvide
       </div>
 
       {providerSummary.length > 0 && (
-        <div className="provider-summary-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, marginBottom: 10 }}>
+        <div className="provider-summary-cards grid grid-cols-2 md:grid-cols-4 gap-2 mb-2.5">
           {providerSummary.map((s) => {
             const maxAvg = Math.max(...providerSummary.map((x) => x.avg), 0.01);
             const barPct = maxAvg > 0 ? Math.min(100, (s.avg / maxAvg) * 100) : 0;
@@ -257,7 +257,7 @@ export function CostBarChart({ models, modelsForProviderSummary, selectedProvide
         </div>
       )}
 
-      <div className="cost-leaderboard-table-wrap" style={{ position: 'relative', width: '100%', maxHeight: 360, overflowY: 'auto' }}>
+      <div className="cost-leaderboard-table-wrap" style={{ position: 'relative', width: '100%', maxHeight: 360, overflowY: 'auto', overflowX: 'auto' }}>
         <table className="cost-leaderboard-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
           <thead>
             <tr style={{ borderBottom: `2px solid ${gridColor}` }}>
