@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "gemini": [
     {
       "name": "gemini-3.1-flash-lite-preview",
@@ -781,12 +781,6 @@
     }
   ],
   "mistral": [
-    {
-      "name": "codestral-2508",
-      "input": 0.3,
-      "output": 0.9,
-      "cachedInput": null
-    },
     {
       "name": "mistral-large-3",
       "input": 0.5,
