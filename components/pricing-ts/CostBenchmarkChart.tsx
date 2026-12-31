@@ -367,6 +367,21 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
             </div>
           </div>
         )}
+
+        {/* Chart Explanatory Footer */}
+        <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 gap-2">
+          <div className="flex items-center space-x-3">
+            <span className="flex items-center space-x-1">
+              <span className="w-4 h-0.5 border-t-2 border-dashed border-purple-500 inline-block" />
+              <span><strong>Pareto Frontier:</strong> Maximum score for price</span>
+            </span>
+            <span className="flex items-center space-x-1">
+              <span className="w-2.5 h-2.5 rounded bg-sky-500/20 border border-sky-500/50 inline-block" />
+              <span><strong>Sweet Spot:</strong> Highest value zone</span>
+            </span>
+          </div>
+          <span>Tip: Hover or tap any circle to see full pricing & benchmarks</span>
+        </div>
       </div>
     </div>
   );
