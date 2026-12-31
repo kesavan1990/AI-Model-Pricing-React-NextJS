@@ -5,10 +5,26 @@ import { PricingProvider } from '../context/PricingContext';
 import { WorkloadProvider } from '../context/WorkloadContext';
 import { ThemeInit } from '../components/ThemeInit';
 import { NavigationProgress } from '../components/NavigationProgress';
+import { PwaRegister } from '../components/PwaRegister';
+
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 export const metadata = {
-  title: 'AI Model Pricing - Gemini, OpenAI, Anthropic, Mistral',
-  description: 'AI Model Pricing Intelligence Dashboard',
+  title: 'AI Model Pricing & FinOps Calculator',
+  description: 'Independent AI model pricing calculator, intelligence benchmarks, and enterprise FinOps TCO estimator.',
+  manifest: `${basePath}/manifest.json`,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'AI FinOps',
+  },
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#0891b2',
 };
 
 export default function RootLayout({ children }) {
@@ -23,6 +39,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <ThemeInit />
+        <PwaRegister />
         <NavigationProgress />
         <ThemeProvider>
           <PricingProvider>

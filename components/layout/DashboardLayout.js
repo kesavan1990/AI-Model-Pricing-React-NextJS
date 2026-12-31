@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Sidebar } from '../Sidebar';
+import { MobileNav } from '../MobileNav';
 import { Header } from '../Header';
 import { Toast } from '../Toast';
 import { Footer } from '../Footer';
@@ -24,6 +25,7 @@ export default function DashboardLayout({ children }) {
           <Footer />
         </main>
       </div>
+      <MobileNav onOpenHistory={() => setHistoryOpen(true)} />
       <HistoryModal open={historyOpen} onClose={() => setHistoryOpen(false)} />
     </div>
   );

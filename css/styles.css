@@ -2798,3 +2798,91 @@ h1 {
     .kpi-value { font-size: 1.2rem; }
     .kpi-card { padding: 14px; }
 }
+
+
+/* ============================================================
+   MOBILE / PLAY STORE SHELL (< 768px ONLY — DESKTOP UNCHANGED)
+   ============================================================ */
+.mobile-bottom-nav {
+    display: none;
+}
+.mobile-sheet-backdrop {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .dashboard-sidebar {
+        display: none !important;
+    }
+
+    .dashboard-header {
+        padding-top: max(10px, env(safe-area-inset-top));
+        padding-left: 12px;
+        padding-right: 12px;
+        gap: 8px;
+    }
+
+    .dashboard-title {
+        font-size: 0.95rem;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .header-actions .history-btn {
+        display: none;
+    }
+
+    .dashboard-main {
+        padding: 10px 12px calc(84px + env(safe-area-inset-bottom)) 12px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .mobile-bottom-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        padding-top: 6px;
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    .mobile-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-width: 56px;
+        min-height: 44px;
+        font-size: 11px;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .mobile-sheet-backdrop {
+        display: flex;
+        align-items: flex-end;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(2, 6, 23, 0.55);
+        backdrop-filter: blur(2px);
+    }
+
+    .mobile-sheet-panel {
+        width: 100%;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
+    }
+}

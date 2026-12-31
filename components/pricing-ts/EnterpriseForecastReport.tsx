@@ -216,6 +216,15 @@ export const EnterpriseForecastReport: React.FC<EnterpriseForecastReportProps> =
       win.document.write(html);
       win.document.close();
       setTimeout(() => win.print(), 300);
+    } else {
+      // Mobile WebView / Play Store fallback: download standalone HTML report directly
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `executive-ai-finops-report.html`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
   };
 

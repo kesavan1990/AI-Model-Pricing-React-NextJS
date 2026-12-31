@@ -300,6 +300,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
                 key={res.model.id}
                 className="cursor-pointer transition-transform"
                 onMouseEnter={() => setHoveredResult(res)}
+                onClick={() => setHoveredResult((prev) => (prev?.model.id === res.model.id ? null : res))}
                 onMouseLeave={() => setHoveredResult(null)}
               >
                 {/* Outer Glow on hover */}
