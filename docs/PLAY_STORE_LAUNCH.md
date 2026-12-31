@@ -11,7 +11,7 @@ Capacitor wraps the static Next.js export (`out/`) directly into an Android `.aa
 ### 1. Build Static Bundle (Without GitHub Pages Base Path)
 ```bash
 # Run on Node >= 20
-NEXT_PUBLIC_BASE_PATH="" npm run build
+CAPACITOR_BUILD=1 npm run build
 ```
 *(This generates the standalone static bundle in `out/`.)*
 
