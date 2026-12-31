@@ -14,6 +14,14 @@ export function encodeConfigToURL(config: CalculationConfig): string {
   return params.toString();
 }
 
+const ALLOWED_CURRENCIES: ReadonlySet<string> = new Set(['USD', 'EUR', 'GBP', 'INR', 'JPY']);
+
+function sanitizeCsvCell(value: unknown): string {
+  const s = String(value ?? '');
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 /**
  * Decodes URL search parameters into CalculationConfig if present
  */
@@ -21,13 +29,17 @@ export function decodeConfigFromURL(search: string, fallback: CalculationConfig)
   if (!search) return fallback;
   try {
     const params = new URLSearchParams(search);
+    const rawCur = String(params.get('cur') || '').toUpperCase();
+    const safeCurrency = ALLOWED_CURRENCIES.has(rawCur)
+      ? (rawCur as CalculationConfig['currency'])
+      : fallback.currency;
     return {
-      inputTokensPerReq: params.has('in') ? Math.max(10, Number(params.get('in'))) : fallback.inputTokensPerReq,
-      outputTokensPerReq: params.has('out') ? Math.max(10, Number(params.get('out'))) : fallback.outputTokensPerReq,
-      cachedPercentage: params.has('cache') ? Math.min(100, Math.max(0, Number(params.get('cache')))) : fallback.cachedPercentage,
-      monthlyRequests: params.has('reqs') ? Math.max(100, Number(params.get('reqs'))) : fallback.monthlyRequests,
+      inputTokensPerReq: params.has('in') ? Math.max(10, Number(params.get('in')) || fallback.inputTokensPerReq) : fallback.inputTokensPerReq,
+      outputTokensPerReq: params.has('out') ? Math.max(10, Number(params.get('out')) || fallback.outputTokensPerReq) : fallback.outputTokensPerReq,
+      cachedPercentage: params.has('cache') ? Math.min(100, Math.max(0, Number(params.get('cache')) || 0)) : fallback.cachedPercentage,
+      monthlyRequests: params.has('reqs') ? Math.max(100, Number(params.get('reqs')) || fallback.monthlyRequests) : fallback.monthlyRequests,
       useBatchPricing: params.get('batch') === '1',
-      currency: (params.get('cur') as CalculationConfig['currency']) || fallback.currency,
+      currency: safeCurrency,
     };
   } catch {
     return fallback;
@@ -59,9 +71,9 @@ export function exportResultsToCSV(results: ModelCostResult[], config: Calculati
   ];
 
   const rows = results.map((r) => [
-    `"${r.model.name}"`,
-    `"${r.model.provider}"`,
-    `"${r.model.category}"`,
+    sanitizeCsvCell(r.model.name),
+    sanitizeCsvCell(r.model.provider),
+    sanitizeCsvCell(r.model.category),
     r.model.pricing.inputPer1M.toFixed(4),
     r.model.pricing.outputPer1M.toFixed(4),
     (r.model.pricing.cachedInputPer1M ?? r.model.pricing.inputPer1M * 0.5).toFixed(4),

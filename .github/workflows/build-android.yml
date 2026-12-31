@@ -1,5 +1,8 @@
 name: Build Android App Bundle (Play Store)
 
+permissions:
+  contents: read
+
 on:
   workflow_dispatch:
   push:
