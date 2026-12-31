@@ -30,11 +30,7 @@ export function Sidebar({ onOpenHistory }) {
     const isSameTab = !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0;
     if (!isSameTab) return;
     e.preventDefault();
-    if (basePath) {
-      window.location.href = basePath + href;
-    } else {
-      router.push(href);
-    }
+    router.push(href);
   };
 
   return (

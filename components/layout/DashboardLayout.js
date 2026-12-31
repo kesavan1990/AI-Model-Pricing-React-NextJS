@@ -26,7 +26,7 @@ export default function DashboardLayout({ children }) {
         </main>
       </div>
       <MobileNav onOpenHistory={() => setHistoryOpen(true)} />
-      <HistoryModal open={historyOpen} onClose={() => setHistoryOpen(false)} />
+      {historyOpen && <HistoryModal open={historyOpen} onClose={() => setHistoryOpen(false)} />}
     </div>
   );
 }

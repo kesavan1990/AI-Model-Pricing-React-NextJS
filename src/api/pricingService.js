@@ -28,7 +28,13 @@ function fetchWithTimeout(url, ms, opts = {}) {
 export async function fetchPricingData() {
   const { getPricingJsonUrl, isGitHubPages } = await import('../api.js');
   const url = getPricingJsonUrl();
-  const tryLocalFirst = typeof window !== 'undefined' && isGitHubPages();
+  // Try local bundled pricing.json first on GitHub Pages AND Capacitor native Android/iOS
+  // so startup never stalls waiting 8s on external APIs.
+  const isCapacitorNative =
+    typeof window !== 'undefined' &&
+    Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  const tryLocalFirst =
+    typeof window !== 'undefined' && (isGitHubPages() || isCapacitorNative);
 
   async function fetchLocal() {
     const res = await fetchWithTimeout(url, FALLBACK_TIMEOUT_MS, { cache: 'no-store' });

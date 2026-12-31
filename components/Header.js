@@ -19,11 +19,7 @@ export function Header({ onOpenHistory }) {
 
   const handleGoHome = (e) => {
     e.preventDefault();
-    if (basePath) {
-      window.location.href = basePath + '/dashboard/';
-    } else {
-      router.push('/dashboard/');
-    }
+    router.push('/dashboard/');
   };
 
   const toggleTheme = () => {

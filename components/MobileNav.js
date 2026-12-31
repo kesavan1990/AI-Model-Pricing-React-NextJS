@@ -35,11 +35,7 @@ export function MobileNav({ onOpenHistory }) {
 
   const navigate = (href) => {
     setDrawerOpen(false);
-    if (basePath) {
-      window.location.href = basePath + href;
-    } else {
-      router.push(href);
-    }
+    router.push(href);
   };
 
   const primaryTabs = [

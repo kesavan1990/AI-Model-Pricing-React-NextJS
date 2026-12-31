@@ -24,11 +24,28 @@ const initialData = {
 };
 
 export function PricingProvider({ children }) {
-  const [data, setDataState] = useState(initialData);
+  const [data, setDataState] = useState(() => {
+    // Instant first paint: seed from embedded defaults immediately so there is no blocking skeleton
+    const fallback = {
+      gemini: pricing.DEFAULT_PRICING.gemini.slice(),
+      openai: pricing.DEFAULT_PRICING.openai.slice(),
+      anthropic: (pricing.DEFAULT_PRICING.anthropic || []).slice(),
+      mistral: (pricing.DEFAULT_PRICING.mistral || []).slice(),
+    };
+    const merged = applyOfficialOverlays(fallback);
+    mergeTiersIntoPayload(merged);
+    const processed = processPayload(merged);
+    return {
+      gemini: processed.gemini || [],
+      openai: processed.openai || [],
+      anthropic: processed.anthropic || [],
+      mistral: processed.mistral || [],
+    };
+  });
   const [benchmarksData, setBenchmarksData] = useState(null);
   const [lastUpdated, setLastUpdated] = useState('—');
   const [benchmarksLastUpdated, setBenchmarksLastUpdated] = useState('—');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState({ msg: '', type: 'success', show: false });
   const [comparisonProviderFilter, setComparisonProviderFilter] = useState('all');
   const [comparisonSortBy, setComparisonSortBy] = useState('default');
@@ -68,22 +85,18 @@ export function PricingProvider({ children }) {
   const LOAD_TIMEOUT_MS = 12000;
 
   const loadPricing = useCallback(async () => {
-    setLoading(true);
-    const timeoutId = setTimeout(() => {
-      setLoading((prev) => {
-        if (prev) {
-          applyDefaultFallback();
-          return false;
-        }
-        return prev;
-      });
-    }, LOAD_TIMEOUT_MS);
+    // Stale-while-revalidate: never block initial UI with full-page skeleton
+    const cached = getCachedPricing();
+    if (cached && cached.gemini?.length) {
+      const mergedCached = applyOfficialOverlays(cached);
+      mergeTiersIntoPayload(mergedCached);
+      setData(mergedCached);
+    }
     try {
       const [result, benchPayload] = await Promise.all([
         pricing.loadPricingFromApi(pricingApi.fetchPricingData),
         api.getBenchmarks(),
       ]);
-      clearTimeout(timeoutId);
       let merged = applyOfficialOverlays(result);
       mergeTiersIntoPayload(merged);
       setData(merged);
@@ -91,26 +104,29 @@ export function PricingProvider({ children }) {
       const now = new Date().toISOString();
       setLastUpdated(now);
       setBenchmarksLastUpdated(benchPayload?.updated != null ? String(benchPayload.updated) : now);
-      if (result.usedFallback === 'cache') {
-        setToast({ msg: 'Using cached pricing. Click Refresh to load the latest from the server.', type: 'success', show: true });
-        setTimeout(() => setToast((t) => ({ ...t, show: false })), 3500);
-      }
-      if (result.usedFallback === 'default') {
-        setToast({ msg: 'Using embedded default pricing (no file or cache).', type: 'success', show: true });
-        setTimeout(() => setToast((t) => ({ ...t, show: false })), 3500);
-      }
+
+      // Defer heavy 1.86MB pricing-history.json sync to idle time (max once per calendar day)
       if (typeof window !== 'undefined' && merged?.gemini?.length) {
-        try {
-          const { appendedDaily } = await pricing.syncHistoryAfterPricingLoad(merged);
-          if (appendedDaily) {
-            setToast({ msg: 'Daily snapshot saved to History.', type: 'success', show: true });
-            setTimeout(() => setToast((t) => ({ ...t, show: false })), 3500);
+        const todayTag = now.slice(0, 10);
+        const alreadySynced = (() => {
+          try { return window.localStorage.getItem('ai_pricing_history_synced_day') === todayTag; } catch (_) { return false; }
+        })();
+        if (!alreadySynced) {
+          const runSync = async () => {
+            try {
+              await pricing.syncHistoryAfterPricingLoad(merged);
+              window.localStorage.setItem('ai_pricing_history_synced_day', todayTag);
+            } catch (_) {}
+          };
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(() => { runSync(); }, { timeout: 5000 });
+          } else {
+            setTimeout(runSync, 3500);
           }
-        } catch (_) {}
+        }
       }
     } catch (err) {
       console.error('loadPricing failed:', err);
-      clearTimeout(timeoutId);
       applyDefaultFallback();
     } finally {
       setLoading(false);
