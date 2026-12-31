@@ -25,6 +25,8 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
 }) => {
   const [internalMetric, setInternalMetric] = useState<string>('arenaElo');
   const [hoveredResult, setHoveredResult] = useState<ModelCostResult | null>(null);
+  const [selectedResult, setSelectedResult] = useState<ModelCostResult | null>(null);
+  const activeResult = hoveredResult || selectedResult;
 
   let isLight = false;
   try {
@@ -75,7 +77,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
 
   const chartWidth = 720;
   const chartHeight = 360;
-  const padding = { top: 30, right: 30, bottom: 50, left: 60 };
+  const padding = { top: 30, right: 30, bottom: 50, left: 72 };
 
   const plotWidth = chartWidth - padding.left - padding.right;
   const plotHeight = chartHeight - padding.top - padding.bottom;
@@ -118,11 +120,11 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
         </div>
 
         {/* Metric Selector Chips */}
-        <div className="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+        <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
           <button
             type="button"
             onClick={() => setMetric('arenaElo')}
-            className={`px-2.5 py-1 rounded-lg transition ${
+            className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
               activeMetric === 'arenaElo'
                 ? 'bg-cyan-600 text-white font-semibold shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -133,7 +135,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
           <button
             type="button"
             onClick={() => setMetric('mmlu')}
-            className={`px-2.5 py-1 rounded-lg transition ${
+            className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
               activeMetric === 'mmlu'
                 ? 'bg-cyan-600 text-white font-semibold shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -144,7 +146,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
           <button
             type="button"
             onClick={() => setMetric('code')}
-            className={`px-2.5 py-1 rounded-lg transition ${
+            className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
               activeMetric === 'code' || activeMetric === 'humanEval'
                 ? 'bg-cyan-600 text-white font-semibold shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -155,22 +157,22 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
           <button
             type="button"
             onClick={() => setMetric('reasoning')}
-            className={`px-2.5 py-1 rounded-lg transition ${
+            className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
               activeMetric === 'reasoning' || activeMetric === 'gsm8k'
                 ? 'bg-cyan-600 text-white font-semibold shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Math / Reasoning
+            Math
           </button>
         </div>
       </div>
 
       {/* Responsive SVG Chart Container */}
-      <div className="relative w-full overflow-x-auto">
+      <div className="relative w-full">
         <svg
           viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-          className="w-full h-auto min-w-[600px] select-none"
+          className="w-full h-auto select-none"
         >
           {/* Quadrant Highlights - Top-Left: High Value / Sweet Spot */}
           <rect
@@ -292,7 +294,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
             const score = getScore(res) ?? minScore;
             const x = getX(res.model.pricing.inputPer1M);
             const y = getY(score);
-            const isHovered = hoveredResult?.model.id === res.model.id;
+            const isHovered = activeResult?.model.id === res.model.id;
             const provMeta = PROVIDERS[res.model.provider];
 
             return (
@@ -300,10 +302,13 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
                 key={res.model.id}
                 className="cursor-pointer transition-transform"
                 onMouseEnter={() => setHoveredResult(res)}
-                onClick={() => setHoveredResult((prev) => (prev?.model.id === res.model.id ? null : res))}
+                onClick={() => setSelectedResult((prev) => (prev?.model.id === res.model.id ? null : res))}
                 onMouseLeave={() => setHoveredResult(null)}
               >
-                {/* Outer Glow on hover */}
+                {/* Invisible touch hit-target for mobile taps */}
+                <circle cx={x} cy={y} r={16} fill="transparent" />
+
+                {/* Outer Glow on hover or tap */}
                 {isHovered && (
                   <circle
                     cx={x}
@@ -345,25 +350,25 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
           })}
         </svg>
 
-        {/* Live Hover Details Box */}
-        {hoveredResult && (
+        {/* Live Hover / Tap Details Box */}
+        {activeResult && (
           <div className="mt-3 p-3 bg-white dark:bg-slate-950/90 border border-slate-200 dark:border-slate-700 rounded-xl flex flex-wrap items-center justify-between text-xs gap-3 shadow-md">
             <div className="flex items-center space-x-2">
-              <span className={`text-[10px] px-2 py-0.5 rounded-full border ${PROVIDERS[hoveredResult.model.provider]?.badgeBg}`}>
-                {PROVIDERS[hoveredResult.model.provider]?.badgeText}
+              <span className={`text-[10px] px-2 py-0.5 rounded-full border ${PROVIDERS[activeResult.model.provider]?.badgeBg}`}>
+                {PROVIDERS[activeResult.model.provider]?.badgeText}
               </span>
-              <span className="font-bold text-slate-900 dark:text-white text-sm">{hoveredResult.model.name}</span>
+              <span className="font-bold text-slate-900 dark:text-white text-sm">{activeResult.model.name}</span>
             </div>
 
-            <div className="flex items-center space-x-4 font-mono text-slate-700 dark:text-slate-300">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-slate-700 dark:text-slate-300">
               <span className="flex items-center space-x-1 text-amber-600 dark:text-amber-300 font-semibold">
                 <Award className="w-3.5 h-3.5" />
-                <span>{metricLabel}: {getScore(hoveredResult)}</span>
+                <span>{metricLabel}: {getScore(activeResult)}</span>
               </span>
-              <span>Input: ${hoveredResult.model.pricing.inputPer1M}/1M</span>
-              <span>Output: ${hoveredResult.model.pricing.outputPer1M}/1M</span>
+              <span>Input: ${activeResult.model.pricing.inputPer1M}/1M</span>
+              <span>Output: ${activeResult.model.pricing.outputPer1M}/1M</span>
               <span className="text-cyan-700 dark:text-cyan-400 font-bold">
-                Total Est: {formatCurrency(hoveredResult.totalMonthlyCost, currency)}/mo
+                Total Est: {formatCurrency(activeResult.totalMonthlyCost, currency)}/mo
               </span>
             </div>
           </div>

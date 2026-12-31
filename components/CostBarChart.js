@@ -303,8 +303,8 @@ export function CostBarChart({ models, modelsForProviderSummary, selectedProvide
                         <div style={{ flex: '1 1 100px', minWidth: 80, maxWidth: 180 }}>
                           <SegmentedBar fillRatio={getFillRatio(entry.cost)} height={8} isDark={isDark} />
                         </div>
-                        <span style={{ color: textColor, fontWeight: 600, minWidth: 48, fontSize: '0.875rem' }}>${Number(entry.cost).toFixed(COST_DECIMALS)}</span>
-                        {entry.isCheapest && <span style={{ color: COST_GRADIENT.low, fontSize: '0.8125rem' }}>🟢 Cheapest</span>}
+                        <span style={{ color: textColor, fontWeight: 600, minWidth: 48, fontSize: '0.875rem', whiteSpace: 'nowrap' }}>${Number(entry.cost).toFixed(COST_DECIMALS)}</span>
+                        {entry.isCheapest && <span style={{ color: COST_GRADIENT.low, fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>🟢 Cheapest</span>}
                       </div>
                     </td>
                   </tr>
