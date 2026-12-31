@@ -1,21 +1,36 @@
-import React, { useState } from 'react';
-import { ModelCostResult, CalculationConfig } from '../../src/types/pricing';
-import { formatCurrency, formatNumber } from '../../src/lib/calculator';
+import React, { useState, useMemo } from 'react';
+import { ModelCostResult, CalculationConfig, AIModel } from '../../src/types/pricing';
+import { formatCurrency, formatNumber, calculateAllModelCosts } from '../../src/lib/calculator';
 import { PROVIDERS } from '../../src/data/providers';
+import { AI_MODELS } from '../../src/data/models';
 import { ArrowUpDown, Check, X, Search } from 'lucide-react';
 
 interface ComparisonTableProps {
-  results: ModelCostResult[];
-  currency: CalculationConfig['currency'];
+  results?: ModelCostResult[];
+  costResults?: ModelCostResult[];
+  models?: AIModel[];
+  currency?: CalculationConfig['currency'];
 }
 
 type SortField = 'totalMonthlyCost' | 'costPerRequest' | 'arenaElo' | 'contextWindow' | 'name';
 
-export const ComparisonTable: React.FC<ComparisonTableProps> = ({ results, currency }) => {
+export const ComparisonTable: React.FC<ComparisonTableProps> = ({
+  results,
+  costResults,
+  models,
+  currency = 'USD',
+}) => {
   const [sortField, setSortField] = useState<SortField>('totalMonthlyCost');
   const [sortAsc, setSortAsc] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const effectiveResults = useMemo<ModelCostResult[]>(() => {
+    if (Array.isArray(results) && results.length > 0) return results;
+    if (Array.isArray(costResults) && costResults.length > 0) return costResults;
+    if (Array.isArray(models) && models.length > 0) return calculateAllModelCosts(models);
+    return calculateAllModelCosts(AI_MODELS);
+  }, [results, costResults, models]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -26,7 +41,7 @@ export const ComparisonTable: React.FC<ComparisonTableProps> = ({ results, curre
     }
   };
 
-  const filteredResults = results.filter((res) => {
+  const filteredResults = effectiveResults.filter((res) => {
     const matchesCategory = selectedCategory === 'all' || res.model.category === selectedCategory;
     const matchesSearch =
       res.model.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -69,7 +84,7 @@ export const ComparisonTable: React.FC<ComparisonTableProps> = ({ results, curre
           <div className="flex items-center space-x-2">
             <h2 className="text-lg font-bold text-white">Full Model Comparison Matrix</h2>
             <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">
-              {filteredResults.length} of {results.length} models
+              {filteredResults.length} of {effectiveResults.length} models
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
@@ -96,6 +111,7 @@ export const ComparisonTable: React.FC<ComparisonTableProps> = ({ results, curre
             {['all', 'flagship', 'fast', 'reasoning', 'open-weights'].map((cat) => (
               <button
                 key={cat}
+                type="button"
                 onClick={() => setSelectedCategory(cat)}
                 className={`text-xs px-2.5 py-1.5 rounded-lg border capitalize transition whitespace-nowrap ${
                   selectedCategory === cat
@@ -159,7 +175,7 @@ export const ComparisonTable: React.FC<ComparisonTableProps> = ({ results, curre
             ) : (
               sortedResults.map((res) => {
                 const { model } = res;
-                const provider = PROVIDERS[model.provider];
+                const provider = PROVIDERS[model.provider] || { badgeBg: 'bg-slate-800 border-slate-700', badgeText: model.provider };
                 return (
                   <tr key={model.id} className="hover:bg-slate-800/40 transition">
                     <td className="py-3.5 px-4 font-sans font-medium text-slate-100">

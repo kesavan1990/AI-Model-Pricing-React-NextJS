@@ -1,25 +1,66 @@
-import React, { useState } from 'react';
-import { ModelCostResult, CalculationConfig } from '../../src/types/pricing';
+import React, { useState, useMemo } from 'react';
+import { ModelCostResult, CalculationConfig, AIModel } from '../../src/types/pricing';
 import { PROVIDERS } from '../../src/data/providers';
-import { formatCurrency } from '../../src/lib/calculator';
+import { formatCurrency, calculateAllModelCosts } from '../../src/lib/calculator';
+import { AI_MODELS } from '../../src/data/models';
 import { Activity, Award, Info } from 'lucide-react';
 
 interface CostBenchmarkChartProps {
-  results: ModelCostResult[];
-  currency: CalculationConfig['currency'];
+  results?: ModelCostResult[];
+  costResults?: ModelCostResult[];
+  models?: AIModel[];
+  currency?: CalculationConfig['currency'];
+  selectedMetric?: string;
+  onMetricChange?: (metric: string) => void;
 }
 
-export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({ results, currency }) => {
+export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
+  results,
+  costResults,
+  models,
+  currency = 'USD',
+  selectedMetric: controlledMetric,
+  onMetricChange,
+}) => {
+  const [internalMetric, setInternalMetric] = useState<string>('arenaElo');
   const [hoveredResult, setHoveredResult] = useState<ModelCostResult | null>(null);
 
-  // Filter models that have benchmark scores
-  const benchmarkModels = results.filter((r) => r.model.benchmarks?.arenaElo !== undefined);
+  const activeMetric = controlledMetric || internalMetric;
+  const setMetric = onMetricChange || setInternalMetric;
 
-  // SVG Chart bounds
-  const minElo = 1180;
-  const maxElo = 1400;
+  // Resilient calculation of cost results
+  const effectiveResults = useMemo<ModelCostResult[]>(() => {
+    if (Array.isArray(results) && results.length > 0) return results;
+    if (Array.isArray(costResults) && costResults.length > 0) return costResults;
+    if (Array.isArray(models) && models.length > 0) return calculateAllModelCosts(models);
+    return calculateAllModelCosts(AI_MODELS);
+  }, [results, costResults, models]);
+
+  // Extract metric score helper
+  const getScore = (r: ModelCostResult): number | undefined => {
+    const b = r.model.benchmarks;
+    if (!b) return undefined;
+    if (activeMetric === 'arenaElo') return b.arenaElo;
+    if (activeMetric === 'mmlu') return b.mmlu;
+    if (activeMetric === 'code' || activeMetric === 'humanEval') return b.humanEval;
+    if (activeMetric === 'reasoning' || activeMetric === 'gsm8k') return b.gsm8k;
+    return b.arenaElo ?? b.mmlu;
+  };
+
+  // Filter models that have the chosen benchmark score
+  const benchmarkModels = useMemo(() => {
+    return effectiveResults.filter((r) => {
+      const score = getScore(r);
+      return score !== undefined && score !== null && !isNaN(score);
+    });
+  }, [effectiveResults, activeMetric]);
+
+  // Dynamic bounds for different metrics
+  const isElo = activeMetric === 'arenaElo';
+  const minScore = isElo ? 1180 : 60;
+  const maxScore = isElo ? 1420 : 100;
   const minCost = 0.05;
-  const maxCost = 15.0; // Input price per 1M in USD for log/scale representation
+  const maxCost = 15.0; // Input price per 1M in USD
 
   const chartWidth = 720;
   const chartHeight = 360;
@@ -28,37 +69,81 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({ results,
   const plotWidth = chartWidth - padding.left - padding.right;
   const plotHeight = chartHeight - padding.top - padding.bottom;
 
-  // Convert (Input Cost $/1M, Elo) to (x, y) coordinates (Log scale on X for wide pricing spread)
+  // Convert (Input Cost $/1M, Score) to (x, y) coordinates
   const getX = (inputPer1M: number) => {
     const minLog = Math.log10(minCost);
     const maxLog = Math.log10(maxCost);
-    const costLog = Math.log10(Math.max(minCost, Math.min(maxCost, inputPer1M)));
+    const costLog = Math.log10(Math.max(minCost, Math.min(maxCost, inputPer1M || 0.05)));
     return padding.left + ((costLog - minLog) / (maxLog - minLog)) * plotWidth;
   };
 
-  const getY = (elo: number) => {
-    return padding.top + plotHeight - ((elo - minElo) / (maxElo - minElo)) * plotHeight;
+  const getY = (score: number) => {
+    const clamped = Math.max(minScore, Math.min(maxScore, score));
+    return padding.top + plotHeight - ((clamped - minScore) / (maxScore - minScore)) * plotHeight;
   };
 
   const xTicks = [0.1, 0.5, 1.0, 3.0, 10.0, 15.0];
-  const yTicks = [1200, 1250, 1300, 1350, 1400];
+  const yTicks = isElo ? [1200, 1250, 1300, 1350, 1400] : [65, 75, 85, 95];
+
+  const metricLabel = isElo
+    ? 'LMSYS Arena Elo'
+    : activeMetric === 'mmlu'
+    ? 'MMLU Accuracy (%)'
+    : activeMetric === 'humanEval' || activeMetric === 'code'
+    ? 'HumanEval Code (%)'
+    : 'GSM8K Reasoning (%)';
 
   return (
     <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
         <div>
           <h2 className="text-lg font-bold text-white flex items-center space-x-2">
             <Activity className="w-5 h-5 text-cyan-400" />
-            <span>Cost vs. Intelligence Matrix (Price-to-Performance)</span>
+            <span>Cost vs. Intelligence Matrix</span>
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Hover over any model node to inspect its cost and LMSYS Arena Elo benchmark score.
+            Hover over any model node to inspect its cost and benchmark score.
           </p>
         </div>
 
-        <div className="flex items-center space-x-2 text-[11px] text-slate-400 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800">
-          <Info className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Top-Left Quadrant = Highest Value / Sweet Spot</span>
+        {/* Metric Selector Chips */}
+        <div className="flex items-center space-x-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+          <button
+            type="button"
+            onClick={() => setMetric('arenaElo')}
+            className={`px-2.5 py-1 rounded-lg transition ${
+              activeMetric === 'arenaElo' ? 'bg-cyan-600 text-white font-semibold' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Arena Elo
+          </button>
+          <button
+            type="button"
+            onClick={() => setMetric('mmlu')}
+            className={`px-2.5 py-1 rounded-lg transition ${
+              activeMetric === 'mmlu' ? 'bg-cyan-600 text-white font-semibold' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            MMLU
+          </button>
+          <button
+            type="button"
+            onClick={() => setMetric('code')}
+            className={`px-2.5 py-1 rounded-lg transition ${
+              activeMetric === 'code' || activeMetric === 'humanEval' ? 'bg-cyan-600 text-white font-semibold' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Coding
+          </button>
+          <button
+            type="button"
+            onClick={() => setMetric('reasoning')}
+            className={`px-2.5 py-1 rounded-lg transition ${
+              activeMetric === 'reasoning' || activeMetric === 'gsm8k' ? 'bg-cyan-600 text-white font-semibold' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Math / Reasoning
+          </button>
         </div>
       </div>
 
@@ -68,8 +153,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({ results,
           viewBox={`0 0 ${chartWidth} ${chartHeight}`}
           className="w-full h-auto min-w-[600px] select-none"
         >
-          {/* Quadrant Highlights */}
-          {/* Top-Left: High Value / Sweet Spot */}
+          {/* Quadrant Highlights - Top-Left: High Value / Sweet Spot */}
           <rect
             x={padding.left}
             y={padding.top}
@@ -87,7 +171,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({ results,
             fontWeight="bold"
             letterSpacing="0.05em"
           >
-            ★ SWEET SPOT (HIGH ELO / LOW COST)
+            ★ SWEET SPOT (HIGH SCORE / LOW COST)
           </text>
 
           {/* Top-Right: Frontier Premium */}
@@ -102,11 +186,11 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({ results,
             FRONTIER FLAGSHIPS
           </text>
 
-          {/* Grid Lines - Horizontal (Elo) */}
-          {yTicks.map((elo) => {
-            const y = getY(elo);
+          {/* Grid Lines - Horizontal (Score) */}
+          {yTicks.map((score) => {
+            const y = getY(score);
             return (
-              <g key={elo}>
+              <g key={score}>
                 <line
                   x1={padding.left}
                   y1={y}
@@ -124,7 +208,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({ results,
                   fontSize="10"
                   fontFamily="monospace"
                 >
-                  {elo}
+                  {score}{!isElo ? '%' : ''}
                 </text>
               </g>
             );
@@ -179,14 +263,14 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({ results,
             fontWeight="600"
             transform={`rotate(-90, 15, ${padding.top + plotHeight / 2})`}
           >
-            LMSYS Arena Elo Score ↑
+            {metricLabel} ↑
           </text>
 
           {/* Data Points */}
           {benchmarkModels.map((res) => {
-            const elo = res.model.benchmarks?.arenaElo ?? 1200;
+            const score = getScore(res) ?? minScore;
             const x = getX(res.model.pricing.inputPer1M);
-            const y = getY(elo);
+            const y = getY(score);
             const isHovered = hoveredResult?.model.id === res.model.id;
             const provMeta = PROVIDERS[res.model.provider];
 
@@ -248,7 +332,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({ results,
             <div className="flex items-center space-x-4 font-mono text-slate-300">
               <span className="flex items-center space-x-1 text-amber-300">
                 <Award className="w-3.5 h-3.5" />
-                <span>Arena Elo: {hoveredResult.model.benchmarks?.arenaElo}</span>
+                <span>{metricLabel}: {getScore(hoveredResult)}</span>
               </span>
               <span>Input: ${hoveredResult.model.pricing.inputPer1M}/1M</span>
               <span>Output: ${hoveredResult.model.pricing.outputPer1M}/1M</span>

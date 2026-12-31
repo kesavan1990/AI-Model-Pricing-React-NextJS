@@ -1,18 +1,35 @@
-import React from 'react';
-import { ModelCostResult, CalculationConfig } from '../../src/types/pricing';
-import { formatCurrency } from '../../src/lib/calculator';
+import React, { useMemo } from 'react';
+import { ModelCostResult, CalculationConfig, AIModel } from '../../src/types/pricing';
+import { formatCurrency, calculateAllModelCosts } from '../../src/lib/calculator';
+import { AI_MODELS } from '../../src/data/models';
 import { BarChart3 } from 'lucide-react';
 
 interface CostBreakdownChartProps {
-  results: ModelCostResult[];
-  currency: CalculationConfig['currency'];
+  results?: ModelCostResult[];
+  costResults?: ModelCostResult[];
+  models?: AIModel[];
+  currency?: CalculationConfig['currency'];
 }
 
-export const CostBreakdownChart: React.FC<CostBreakdownChartProps> = ({ results, currency }) => {
+export const CostBreakdownChart: React.FC<CostBreakdownChartProps> = ({
+  results,
+  costResults,
+  models,
+  currency = 'USD',
+}) => {
+  const effectiveResults = useMemo<ModelCostResult[]>(() => {
+    if (Array.isArray(results) && results.length > 0) return results;
+    if (Array.isArray(costResults) && costResults.length > 0) return costResults;
+    if (Array.isArray(models) && models.length > 0) return calculateAllModelCosts(models);
+    return calculateAllModelCosts(AI_MODELS);
+  }, [results, costResults, models]);
+
   // Sort and pick top 6 models for clear breakdown visualization
-  const topModels = [...results]
-    .sort((a, b) => b.totalMonthlyCost - a.totalMonthlyCost)
-    .slice(0, 6);
+  const topModels = useMemo(() => {
+    return [...effectiveResults]
+      .sort((a, b) => b.totalMonthlyCost - a.totalMonthlyCost)
+      .slice(0, 6);
+  }, [effectiveResults]);
 
   const maxTotal = Math.max(...topModels.map((m) => m.totalMonthlyCost), 1);
 

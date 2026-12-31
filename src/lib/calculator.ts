@@ -110,8 +110,8 @@ function calculateSingleModelCost(
   };
 }
 
-export function formatCurrency(amount: number, currency: keyof CurrencyRates = 'USD'): string {
-  const rateObj = CURRENCY_RATES[currency] || CURRENCY_RATES.USD;
+export function formatCurrency(amount: number, currency: keyof CurrencyRates | string = 'USD'): string {
+  const rateObj = (CURRENCY_RATES as Record<string, { rate: number; symbol: string }>)[currency] || CURRENCY_RATES.USD;
   const { symbol } = rateObj;
   if (amount < 0.0001 && amount > 0) {
     return `${symbol}${amount.toFixed(6)}`;

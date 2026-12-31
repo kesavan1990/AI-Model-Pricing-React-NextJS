@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AIModel, CalculationConfig } from '../../src/types/pricing';
 import { formatCurrency } from '../../src/lib/calculator';
+import { AI_MODELS } from '../../src/data/models';
 import { Bot, Plus, Trash2, Cpu } from 'lucide-react';
 
 export interface PipelineStep {
@@ -14,11 +15,15 @@ export interface PipelineStep {
 }
 
 interface PipelineCalculatorProps {
-  models: AIModel[];
-  currency: CalculationConfig['currency'];
+  models?: AIModel[];
+  currency?: CalculationConfig['currency'];
 }
 
-export const PipelineCalculator: React.FC<PipelineCalculatorProps> = ({ models, currency }) => {
+export const PipelineCalculator: React.FC<PipelineCalculatorProps> = ({
+  models = AI_MODELS,
+  currency = 'USD',
+}) => {
+  const availableModels = (models && models.length > 0) ? models : AI_MODELS;
   const [pipelineRunsPerMonth, setPipelineRunsPerMonth] = useState<number>(50_000);
   const [steps, setSteps] = useState<PipelineStep[]>([
     {
@@ -180,14 +185,14 @@ export const PipelineCalculator: React.FC<PipelineCalculatorProps> = ({ models, 
 
   // Calculate step costs
   const stepCostCalculations = steps.map((step) => {
-    const model = models.find((m) => m.id === step.modelId) || models[0];
-    const cachedRatio = model.supportsPromptCaching ? Math.min(100, Math.max(0, step.cachedPercentage)) / 100 : 0;
+    const model = availableModels.find((m) => m.id === step.modelId) || availableModels[0];
+    const cachedRatio = model?.supportsPromptCaching ? Math.min(100, Math.max(0, step.cachedPercentage)) / 100 : 0;
     const regularIn = step.inputTokens * (1 - cachedRatio);
     const cachedIn = step.inputTokens * cachedRatio;
 
-    const inRate = model.pricing.inputPer1M;
-    const cachedRate = model.pricing.cachedInputPer1M ?? inRate * 0.5;
-    const outRate = model.pricing.outputPer1M;
+    const inRate = model?.pricing?.inputPer1M ?? 1.0;
+    const cachedRate = model?.pricing?.cachedInputPer1M ?? inRate * 0.5;
+    const outRate = model?.pricing?.outputPer1M ?? 3.0;
 
     const singleCallCost =
       (regularIn / 1_000_000) * inRate +
@@ -302,7 +307,7 @@ export const PipelineCalculator: React.FC<PipelineCalculatorProps> = ({ models, 
                   onChange={(e) => handleUpdateStep(step.id, { modelId: e.target.value })}
                   className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-cyan-500 cursor-pointer"
                 >
-                  {models.map((m) => (
+                  {availableModels.map((m) => (
                     <option key={m.id} value={m.id} className="bg-slate-900 text-white">
                       {m.name} (${m.pricing.inputPer1M} in / ${m.pricing.outputPer1M} out)
                     </option>
