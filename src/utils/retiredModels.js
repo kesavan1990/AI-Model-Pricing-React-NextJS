@@ -1,6 +1,6 @@
 /**
  * Retired/deprecated model detection for all providers.
- * Used to filter out retired models from the app (app.js) and from model lists (calculator.js).
+ * Used to filter out retired models across the Next.js app, calculators, and model lists.
  * All deprecated/retired model lists are taken from each provider's official page; update when those pages change.
  *
  * Official deprecation sources (cross-check when updating):

@@ -50,7 +50,7 @@ Normalization (Vizra vs app format) is done in `pricingService.js` via `normaliz
 | **`src/api/pricingService.js`** | Fetch only: Vizra API → on error → `pricing.json`. No parsing or app state. |
 | **`src/pricingService.js`** | Normalize raw data (`normalizeFetchedPricing`, `parseVizraResponse`), apply to app payload (`applyDataFromPayload`), cache, history, defaults. |
 | **`src/api.js`** | Other fetches: `getPricing()` (pricing.json only, with cache-busting), `getBenchmarks()`, `fetchWithCors()` for doc search. `getPricing()` is still used for file-only fallbacks (e.g. when refresh fails). |
-| **`src/app.js`** | Calls `fetchPricingData()` (or `loadPricingFromApi(fetchPricingData)`) and passes the result into the pricing module; no direct API URLs or fetch logic. |
+| **`context/PricingContext.js`** | Calls `fetchPricingData()` (or `loadPricingFromApi(fetchPricingData)`) and passes the result into the pricing module; no direct API URLs or fetch logic in UI components. |
 
 ## Changing the API
 

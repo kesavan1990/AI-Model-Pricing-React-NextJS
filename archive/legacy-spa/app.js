@@ -3,14 +3,14 @@
  * Imports: api, api/pricingService, pricingService, calculator, render.
  */
 
-import * as api from './api.js';
-import * as pricingApi from './api/pricingService.js';
-import * as pricing from './pricingService.js';
-import { mergeTiersIntoPayload } from './data/pricingTiersOverlay.js';
-import { mergeOpenAIOfficialIntoPayload } from './data/openaiOfficialOverlay.js';
-import { mergeGeminiOfficialIntoPayload } from './data/geminiOfficialOverlay.js';
-import { mergeAnthropicOfficialIntoPayload } from './data/anthropicOfficialOverlay.js';
-import { mergeMistralOfficialIntoPayload } from './data/mistralOfficialOverlay.js';
+import * as api from '../../src/api.js';
+import * as pricingApi from '../../src/api/pricingService.js';
+import * as pricing from '../../src/pricingService.js';
+import { mergeTiersIntoPayload } from '../../src/data/pricingTiersOverlay.js';
+import { mergeOpenAIOfficialIntoPayload } from '../../src/data/openaiOfficialOverlay.js';
+import { mergeGeminiOfficialIntoPayload } from '../../src/data/geminiOfficialOverlay.js';
+import { mergeAnthropicOfficialIntoPayload } from '../../src/data/anthropicOfficialOverlay.js';
+import { mergeMistralOfficialIntoPayload } from '../../src/data/mistralOfficialOverlay.js';
 
 /** Apply all provider official overlays so Overview, Models, Value Analysis, Calculators, Benchmarks, and Recommend see the same merged data. */
 function applyOfficialOverlays(payload) {
@@ -22,14 +22,14 @@ function applyOfficialOverlays(payload) {
   out = mergeMistralOfficialIntoPayload(out);
   return out;
 }
-import { escapeHtml } from './utils/escapeHtml.js';
-import { getCachedPricing, setCachedPricing } from './utils/cacheManager.js';
-import { isRetiredGeminiModel, isRetiredOpenAIModel, isRetiredAnthropicModel, isRetiredMistralModel } from './utils/retiredModels.js';
-import { isAllowedModel } from './data/allowedModels.js';
-import { getProviderByModelName } from './data/providerByModel.js';
-import * as calc from './calculator.js';
-import * as render from './render.js';
-import * as valueChart from './valueChart.js';
+import { escapeHtml } from '../../src/utils/escapeHtml.js';
+import { getCachedPricing, setCachedPricing } from '../../src/utils/cacheManager.js';
+import { isRetiredGeminiModel, isRetiredOpenAIModel, isRetiredAnthropicModel, isRetiredMistralModel } from '../../src/utils/retiredModels.js';
+import { isAllowedModel } from '../../src/data/allowedModels.js';
+import { getProviderByModelName } from '../../src/data/providerByModel.js';
+import * as calc from '../../src/calculator.js';
+import * as render from '../../src/render.js';
+import * as valueChart from '../../src/valueChart.js';
 
 // --- State ---
 let geminiData = [];
