@@ -342,43 +342,70 @@ export function escapeCsvCell(s) {
 }
 
 export function drawPdfBorderedTable(doc, startY, headers, rows, colWidths) {
-  const left = 14;
-  const rowHeight = 7;
-  const colXs = [left];
-  for (let i = 0; i < colWidths.length - 1; i++) colXs.push(colXs[i] + colWidths[i]);
-  const totalW = colWidths.reduce((a, b) => a + b, 0);
-  let y = startY;
-  function drawRowBorder(ry) {
-    doc.rect(left, ry - 5, totalW, rowHeight);
-    for (let i = 1; i < colXs.length; i++) doc.line(colXs[i], ry - 5, colXs[i], ry - 5 + rowHeight);
-  }
-  function drawRowText(ry, cells) {
-    cells.forEach((cell, i) => doc.text(String(cell).slice(0, 30), colXs[i] + 2, ry));
-  }
-  doc.setFont(undefined, 'bold');
-  doc.setFontSize(9);
-  drawRowBorder(y);
-  drawRowText(y, headers);
-  y += rowHeight;
-  doc.setFont(undefined, 'normal');
-  doc.setFontSize(8);
+  const left = 12;
+  const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
-  rows.forEach((row) => {
-    if (y > pageH - 25) {
+  const maxTableW = pageW - left * 2;
+  const rawTotalW = colWidths.reduce((a, b) => a + b, 0);
+  const scale = rawTotalW > maxTableW ? maxTableW / rawTotalW : 1;
+  const scaledWidths = colWidths.map((w) => w * scale);
+  const totalW = scaledWidths.reduce((a, b) => a + b, 0);
+
+  const colXs = [left];
+  for (let i = 0; i < scaledWidths.length - 1; i++) {
+    colXs.push(colXs[i] + scaledWidths[i]);
+  }
+
+  const lineH = 4.2;
+  const padTop = 4.5;
+  const padBottom = 2.5;
+  let y = startY;
+
+  function drawWrappedRow(cells, isHeader) {
+    doc.setFont(undefined, isHeader ? 'bold' : 'normal');
+    doc.setFontSize(isHeader ? 8.5 : 7.8);
+
+    const wrapped = cells.map((cell, i) => {
+      const availW = Math.max(8, (scaledWidths[i] || 20) - 3.5);
+      const text = String(cell ?? '—').replace(/\s+/g, ' ').trim() || '—';
+      const lines = doc.splitTextToSize(text, availW);
+      return Array.isArray(lines) ? lines.slice(0, 4) : [String(lines)];
+    });
+
+    const maxLines = Math.max(1, ...wrapped.map((l) => l.length));
+    const rowH = Math.max(7, maxLines * lineH + padBottom + 1.5);
+
+    if (!isHeader && y + rowH > pageH - 18) {
       doc.addPage();
-      y = 20;
-      doc.setFont(undefined, 'bold');
-      doc.setFontSize(9);
-      drawRowBorder(y);
-      drawRowText(y, headers);
+      y = 18;
+      drawWrappedRow(headers, true);
       doc.setFont(undefined, 'normal');
-      doc.setFontSize(8);
-      y += rowHeight;
+      doc.setFontSize(7.8);
     }
-    drawRowBorder(y);
-    drawRowText(y, row);
-    y += rowHeight;
-  });
+
+    const topY = y;
+    if (isHeader) {
+      doc.setFillColor(241, 245, 249);
+      doc.rect(left, topY, totalW, rowH, 'FD');
+    } else {
+      doc.rect(left, topY, totalW, rowH);
+    }
+
+    for (let i = 1; i < colXs.length; i++) {
+      doc.line(colXs[i], topY, colXs[i], topY + rowH);
+    }
+
+    wrapped.forEach((lines, i) => {
+      lines.forEach((line, lineIdx) => {
+        doc.text(line, colXs[i] + 1.8, topY + padTop + lineIdx * lineH);
+      });
+    });
+
+    y += rowH;
+  }
+
+  drawWrappedRow(headers, true);
+  rows.forEach((row) => drawWrappedRow(row, false));
   return y;
 }
 

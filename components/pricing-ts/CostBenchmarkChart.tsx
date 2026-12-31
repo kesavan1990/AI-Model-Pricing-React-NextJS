@@ -25,9 +25,18 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
 }) => {
   const [internalMetric, setInternalMetric] = useState<string>('arenaElo');
   const [viewMode, setViewMode] = useState<'chart' | 'list'>('chart');
+  const [chartDensity, setChartDensity] = useState<'top8' | 'all'>('all');
   const [hoveredResult, setHoveredResult] = useState<ModelCostResult | null>(null);
   const [selectedResult, setSelectedResult] = useState<ModelCostResult | null>(null);
   const activeResult = hoveredResult || selectedResult;
+
+  // On mobile phones (< 768px), default to readable List View + Top 8 chart density
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setViewMode('list');
+      setChartDensity('top8');
+    }
+  }, []);
 
   let isLight = false;
   try {
@@ -68,6 +77,19 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
       return score !== undefined && score !== null && !isNaN(score);
     });
   }, [effectiveResults, activeMetric]);
+
+  // Visible scatter plot models (Top 8 best-value/highest-score or All) to prevent mobile crowding
+  const visibleChartModels = useMemo(() => {
+    if (chartDensity === 'all' || benchmarkModels.length <= 8) return benchmarkModels;
+    const byScore = [...benchmarkModels].sort((a, b) => (getScore(b) || 0) - (getScore(a) || 0));
+    const popular = byScore.filter((r) => r.model.isPopular);
+    const chosen = [...popular];
+    for (const r of byScore) {
+      if (chosen.length >= 8) break;
+      if (!chosen.some((c) => c.model.id === r.model.id)) chosen.push(r);
+    }
+    return chosen.slice(0, 8);
+  }, [benchmarkModels, chartDensity, activeMetric]);
 
   // Dynamic bounds for different metrics
   const isElo = activeMetric === 'arenaElo';
@@ -192,6 +214,16 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
             >
               List View
             </button>
+            {viewMode === 'chart' && benchmarkModels.length > 8 && (
+              <button
+                type="button"
+                onClick={() => setChartDensity((d) => (d === 'top8' ? 'all' : 'top8'))}
+                className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 whitespace-nowrap"
+                title="Toggle between Top 8 key models and all models on the chart"
+              >
+                {chartDensity === 'top8' ? `Top 8 / ${benchmarkModels.length}` : 'All Models'}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -363,7 +395,7 @@ export const CostBenchmarkChart: React.FC<CostBenchmarkChartProps> = ({
           </text>
 
           {/* Data Points */}
-          {benchmarkModels.map((res) => {
+          {visibleChartModels.map((res) => {
             const score = getScore(res) ?? minScore;
             const x = getX(res.model.pricing.inputPer1M);
             const y = getY(score);

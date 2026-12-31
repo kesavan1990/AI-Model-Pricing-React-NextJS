@@ -15,6 +15,7 @@ import { formatCurrency } from '../../src/lib/calculator';
 import { CLOUD_LABELS, getEnterpriseMetadata } from '../../src/data/enterpriseMetadata';
 import { useWorkload } from '../../context/WorkloadContext';
 import { exportTextFile, exportPdfDoc } from '../../src/utils/mobileExport';
+import { drawPdfBorderedTable } from '../../src/render.js';
 import { Capacitor } from '@capacitor/core';
 
 interface EnterpriseForecastReportProps {
@@ -139,37 +140,37 @@ export const EnterpriseForecastReport: React.FC<EnterpriseForecastReportProps> =
   const handlePrintExecutiveReport = async () => {
     if (typeof window === 'undefined' || !activeResult) return;
 
-    // On native Android/iOS (Capacitor), generate a real jsPDF document and open the native Share/Save sheet
+    // On native Android/iOS (Capacitor), generate a real jsPDF document with wrapped bordered tables
     if (Capacitor.isNativePlatform()) {
       try {
         const { jsPDF } = await import('jspdf');
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        doc.setFontSize(16);
-        doc.text(String(scenarioName || 'Executive AI FinOps Report'), 14, 18);
-        doc.setFontSize(10);
-        doc.text(
-          `Target Model: ${activeResult.model.name} | Month 1: ${formatCurrency(activeResult.totalMonthlyCost, workload.currency)} | 12-Mo TCO: ${formatCurrency(annualTco, workload.currency)}`,
-          14,
-          26
-        );
-        doc.text(
-          `Workload: ${Number(workload.monthlyRequests).toLocaleString()} reqs/mo | ${workload.inputTokensPerReq} in / ${workload.outputTokensPerReq} out | ${workload.cachedPercentage}% cached | Discount: ${discountPct}% | Growth: +${growthRate}% MoM`,
-          14,
-          32
-        );
-        let y = 44;
-        doc.setFontSize(11);
-        doc.text('Top Compliant Models — 12-Month TCO Comparison', 14, y);
-        y += 8;
+        doc.setFontSize(14);
+        doc.setFont(undefined, 'bold');
+        doc.text(doc.splitTextToSize(String(scenarioName || 'Executive AI FinOps Report'), 182), 12, 16);
+        doc.setFont(undefined, 'normal');
         doc.setFontSize(9);
-        top5Annual.forEach((item, idx) => {
-          doc.text(
-            `${idx + 1}. ${item.result.model.name} (${item.result.model.provider.toUpperCase()}) — M1: ${formatCurrency(item.month1, workload.currency)} | M12: ${formatCurrency(item.month12, workload.currency)} | 12-Mo TCO: ${formatCurrency(item.annualTco, workload.currency)}`,
-            14,
-            y
-          );
-          y += 7;
-        });
+        const summaryLines = doc.splitTextToSize(
+          `Target Model: ${activeResult.model.name} | Month 1: ${formatCurrency(activeResult.totalMonthlyCost, workload.currency)} | Month 12: ${formatCurrency(month12Cost, workload.currency)} | 12-Mo Annual TCO: ${formatCurrency(annualTco, workload.currency)}`,
+          184
+        );
+        doc.text(summaryLines, 12, 24);
+        const assumptionLines = doc.splitTextToSize(
+          `Workload: ${Number(workload.monthlyRequests).toLocaleString()} reqs/mo | ${workload.inputTokensPerReq} in / ${workload.outputTokensPerReq} out | ${workload.cachedPercentage}% cached | Discount: ${discountPct}% | Growth: +${growthRate}% MoM`,
+          184
+        );
+        doc.text(assumptionLines, 12, 34);
+
+        const headers = ['Model', 'Provider', 'Clouds', 'Month 1', 'Month 12', '12-Mo TCO'];
+        const pdfRows = top5Annual.map((item) => [
+          item.result.model.name,
+          item.result.model.provider.toUpperCase(),
+          item.meta.clouds.map((c) => CLOUD_LABELS[c].short).join(', '),
+          formatCurrency(item.month1, workload.currency),
+          formatCurrency(item.month12, workload.currency),
+          formatCurrency(item.annualTco, workload.currency),
+        ]);
+        drawPdfBorderedTable(doc, 46, headers, pdfRows, [46, 22, 38, 26, 26, 28]);
         await exportPdfDoc(doc, `executive-ai-finops-report-${new Date().toISOString().slice(0, 10)}.pdf`);
         return;
       } catch (err) {
