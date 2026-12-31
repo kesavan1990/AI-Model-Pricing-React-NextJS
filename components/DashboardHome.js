@@ -7,7 +7,7 @@ import { CostBarChart } from './CostBarChart';
 import ModelIntelligencePanel from './ModelIntelligencePanel';
 import { CostBenchmarkChart } from './pricing-ts/CostBenchmarkChart';
 import { AI_MODELS } from '../src/data/models';
-import { calculateModelCosts } from '../src/lib/calculator';
+import { calculateAllModelCosts } from '../src/lib/calculator';
 
 const MODEL_TYPE_OPTIONS = [
   { value: 'chat', label: 'Chat / Text' },
@@ -52,13 +52,7 @@ export default function DashboardHome() {
   }, [filtered]);
 
   const [benchmarkMetric, setBenchmarkMetric] = useState('mmlu');
-  const costResults = useMemo(() => calculateModelCosts(AI_MODELS, {
-    inputTokens: 1000000,
-    outputTokens: 200000,
-    cachedTokens: 0,
-    currency: 'USD',
-    isBatch: false,
-  }), []);
+  const costResults = useMemo(() => calculateAllModelCosts(AI_MODELS), []);
 
   return (
     <div className="dashboard-home-wrap">

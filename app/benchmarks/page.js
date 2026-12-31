@@ -5,19 +5,20 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import { CostBenchmarkChart } from '../../components/pricing-ts/CostBenchmarkChart';
 import { CostBreakdownChart } from '../../components/pricing-ts/CostBreakdownChart';
 import { AI_MODELS } from '../../src/data/models';
-import { calculateModelCosts } from '../../src/lib/calculator';
+import { calculateAllModelCosts } from '../../src/lib/calculator';
 
 export default function BenchmarksPage() {
   const [metric, setMetric] = useState('mmlu');
   const [config, setConfig] = useState({
-    inputTokens: 1000000,
-    outputTokens: 200000,
-    cachedTokens: 0,
+    inputTokensPerReq: 1000,
+    outputTokensPerReq: 500,
+    cachedPercentage: 0,
+    monthlyRequests: 100000,
+    useBatchPricing: false,
     currency: 'USD',
-    isBatch: false,
   });
 
-  const costResults = calculateModelCosts(AI_MODELS, config);
+  const costResults = calculateAllModelCosts(AI_MODELS, config);
 
   return (
     <DashboardLayout>
