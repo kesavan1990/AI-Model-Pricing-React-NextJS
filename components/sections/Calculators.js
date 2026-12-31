@@ -18,6 +18,8 @@ import {
   PROVIDER_DISPLAY_ORDER,
 } from '../../src/calculator.js';
 import { escapeCsvCell, drawPdfBorderedTable } from '../../src/render.js';
+import { PipelineCalculator } from '../pricing-ts/PipelineCalculator';
+import { AI_MODELS } from '../../src/data/models';
 
 const fmt = (v) => (v === 0 ? '$0.00000' : '$' + Number(v).toFixed(5));
 
@@ -276,6 +278,7 @@ export function Calculators() {
 
   const tabs = [
     { id: 'pricing', label: '💰 Pricing', hash: '#calc-pricing' },
+    { id: 'pipeline', label: '🤖 Agent & RAG Pipeline', hash: '#calc-pipeline' },
     { id: 'prompt', label: '📝 Prompt cost', hash: '#calc-prompt' },
     { id: 'context', label: '📐 Context window', hash: '#calc-context' },
     { id: 'production', label: '🏭 Production cost', hash: '#calc-production' },
@@ -337,6 +340,14 @@ export function Calculators() {
           <button type="button" className="export-btn pdf" onClick={exportCalcPDF} title="Download current calculator result as PDF">📕 PDF</button>
         </div>
       </div>
+
+      {calcSub === 'pipeline' && (
+        <div id="calc-sub-pipeline" className="calc-sub-panel active">
+          <section className="page-section">
+            <PipelineCalculator models={AI_MODELS} />
+          </section>
+        </div>
+      )}
 
       {calcSub === 'pricing' && (
         <div id="calc-sub-pricing" className="calc-sub-panel active">

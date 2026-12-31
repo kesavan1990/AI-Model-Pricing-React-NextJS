@@ -20,6 +20,7 @@ export function Sidebar({ onOpenHistory }) {
     { href: '/pricing/', label: 'Pricing' },
     { href: '/calculator/', label: 'Calculator' },
     { href: '/comparison/', label: 'Comparison' },
+    { href: '/benchmarks/', label: 'Benchmarks' },
     { href: '/value-analysis/', label: 'Value Analysis' },
     { href: '/recommend/', label: 'Recommend' },
   ];

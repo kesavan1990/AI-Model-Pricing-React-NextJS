@@ -5,6 +5,8 @@ import { usePricing } from '../../context/PricingContext';
 import { getAllModels, getChatModels, getBenchmarkForModelMerged } from '../../src/calculator.js';
 import { MODEL_TYPES, MODEL_TYPE_LABELS } from '../../lib/modelTypes.js';
 import { escapeCsvCell, drawPdfBorderedTable } from '../../src/render.js';
+import { CompareModal } from '../pricing-ts/CompareModal';
+import { AI_MODELS } from '../../src/data/models';
 
 const PROVIDER_ORDER = ['gemini', 'openai', 'anthropic', 'mistral'];
 const fmt = (v) => (v === 0 ? 'Free' : '$' + Number(v).toFixed(2));
@@ -32,6 +34,7 @@ export function Models() {
   const { getData, getBenchmarksData, comparisonProviderFilter, setComparisonProviderFilter, comparisonSortBy, setComparisonSortBy, modelTypeFilter, setModelTypeFilter, showToast } = usePricing();
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedRow, setExpandedRow] = useState(null);
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
   const data = getData();
   const list = useMemo(
     () => getComparisonList(data, comparisonProviderFilter, comparisonSortBy, modelTypeFilter),
@@ -93,6 +96,7 @@ export function Models() {
   ];
 
   return (
+    <>
     <section className="page-section" id="section-comparison">
       <h2 className="section-title">📋 Model comparison</h2>
       <p className="section-subtitle">All models in one table: Model, Provider, Input and Output per 1M tokens, Context window.</p>
@@ -162,6 +166,7 @@ export function Models() {
           <option value="context">Context (largest first)</option>
         </select>
         <div className="comparison-export-toolbar">
+          <button type="button" className="export-btn" style={{ background: '#2563eb', color: '#fff', fontWeight: 'bold' }} onClick={() => setCompareModalOpen(true)} title="Compare models side by side">⚖️ Side-by-Side Comparator</button>
           <span className="export-label">Export:</span>
           <button type="button" className="export-btn csv" onClick={exportCSV} title="Download comparison as CSV">📄 CSV</button>
           <button type="button" className="export-btn pdf" onClick={exportPDF} title="Download comparison as PDF">📕 PDF</button>
@@ -242,5 +247,7 @@ export function Models() {
         </table>
       </div>
     </section>
+    <CompareModal isOpen={compareModalOpen} onClose={() => setCompareModalOpen(false)} models={AI_MODELS} />
+    </>
   );
 }
