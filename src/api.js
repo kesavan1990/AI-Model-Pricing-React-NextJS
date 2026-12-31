@@ -11,7 +11,7 @@ const CORS_PROXIES = [
 
 /**
  * Base path for static assets on GitHub Pages. Uses NEXT_PUBLIC_BASE_PATH when set (build-time),
- * or derives from pathname (e.g. /AI-Model-Pricing-React-NextJS) when on github.io so pricing.json works.
+ * or derives from pathname (e.g. /ai-model-pricing-finops) when on github.io so pricing.json works.
  */
 function getBasePath() {
   if (typeof window === 'undefined') return '';

@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 
 // GitHub Pages project site: https://<user>.github.io/<repo>/
-const repoName = 'AI-Model-Pricing-React-NextJS';
+const repoName = 'ai-model-pricing-finops';
 const isGitHubPages = process.env.GITHUB_PAGES === '1';
 const isCapacitor = process.env.CAPACITOR_BUILD === '1';
 

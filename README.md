@@ -2,9 +2,9 @@
 
 A **Next.js (React/TypeScript)** web & **Capacitor Android** application for comparing AI model pricing, evaluating Cost vs. Intelligence benchmarks, and running enterprise AI FinOps forecasts across **Google Gemini, OpenAI, Anthropic, Mistral, Meta Llama, DeepSeek, Groq, xAI, and Cohere**.
 
-* **Live Web App (GitHub Pages):** https://kesavan1990.github.io/AI-Model-Pricing-React-NextJS/dashboard/
-* **Enterprise FinOps Hub:** https://kesavan1990.github.io/AI-Model-Pricing-React-NextJS/enterprise/
-* **Privacy Policy (Play Store):** https://kesavan1990.github.io/AI-Model-Pricing-React-NextJS/privacy/
+* **Live Web App (GitHub Pages):** https://kesavan1990.github.io/ai-model-pricing-finops/dashboard/
+* **Enterprise FinOps Hub:** https://kesavan1990.github.io/ai-model-pricing-finops/enterprise/
+* **Privacy Policy (Play Store):** https://kesavan1990.github.io/ai-model-pricing-finops/privacy/
 
 ---
 

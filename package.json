@@ -1,5 +1,5 @@
 {
-  "name": "ai-pricing-app",
+  "name": "ai-model-pricing-finops",
   "private": true,
   "type": "module",
   "description": "AI Model Pricing Intelligence Dashboard (React/Next.js frontend).",

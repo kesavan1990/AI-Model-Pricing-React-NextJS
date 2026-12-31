@@ -40,7 +40,7 @@ If you want Play Store users to automatically receive live GitHub Pages updates 
 
 ```bash
 npm install -g @bubblewrap/cli
-bubblewrap init --manifest=https://kesavan1990.github.io/AI-Model-Pricing-React-NextJS/manifest.json
+bubblewrap init --manifest=https://kesavan1990.github.io/ai-model-pricing-finops/manifest.json
 bubblewrap build
 ```
 Then upload the generated `assetlinks.json` to `public/.well-known/assetlinks.json` so Chrome removes the URL bar inside the Android app.
@@ -52,7 +52,7 @@ Then upload the generated `assetlinks.json` to `public/.well-known/assetlinks.js
 | Requirement | Ready Value |
 | :--- | :--- |
 | **App Title (Trademark-Safe)** | `AI Model Pricing & FinOps` *(avoid putting third-party brand names like OpenAI/Gemini in the title)* |
-| **Privacy Policy URL** | `https://kesavan1990.github.io/AI-Model-Pricing-React-NextJS/privacy/` |
+| **Privacy Policy URL** | `https://kesavan1990.github.io/ai-model-pricing-finops/privacy/` |
 | **Data Safety Form** | **No user data collected or shared** (all settings stored locally via `localStorage`) |
 | **App Icons** | `public/icons/icon-512.png` & `public/icons/icon-maskable-512.png` |
 | **Target API Level** | Android 15 (API 35+) |

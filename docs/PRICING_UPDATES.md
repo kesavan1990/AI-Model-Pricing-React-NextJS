@@ -203,7 +203,7 @@ If you only see history **after** you’ve opened the app, the **server file** m
 1. **GitHub → Actions → Update pricing** — confirm runs are **green** and commits appear for `pricing-history.json` when you expect a new day (message: `chore: update pricing and/or daily history snapshot`).
 2. **GitHub → Actions → Update pricing history** (fallback) — confirm scheduled/manual runs if the main workflow failed before the history step.
 3. **Repo file** — ensure `public/pricing-history.json` on `main` grows over time.
-4. **Live URL** — open `https://<user>.github.io/<repo>/pricing-history.json` (e.g. `…/AI-Model-Pricing-React-NextJS/pricing-history.json`). If this **404s** or is stale, the deploy did not include the latest JSON.
+4. **Live URL** — open `https://<user>.github.io/<repo>/pricing-history.json` (e.g. `…/ai-model-pricing-finops/pricing-history.json`). If this **404s** or is stale, the deploy did not include the latest JSON.
 5. **Actions on fork** — forks often have Actions disabled; enable them for **scheduled** triggers.
 6. **Not the same as local folder** — pushing from your machine is required; GitHub cannot run workflows on code that never reached the remote.
 

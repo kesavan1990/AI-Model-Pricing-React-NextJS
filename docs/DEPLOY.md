@@ -1,6 +1,6 @@
 # Push to GitHub and Deploy to GitHub Pages
 
-This guide walks you through pushing the app to [https://github.com/kesavan1990/AI-Model-Pricing-React-NextJS](https://github.com/kesavan1990/AI-Model-Pricing-React-NextJS) and deploying it on GitHub Pages.
+This guide walks you through pushing the app to [https://github.com/kesavan1990/ai-model-pricing-finops](https://github.com/kesavan1990/ai-model-pricing-finops) and deploying it on GitHub Pages.
 
 ---
 
@@ -17,14 +17,14 @@ cd c:\Users\Kesavan\Desktop\AI_Pricing_App
 If this project already has another Git remote and you want this to be the main repo:
 
 ```bash
-git remote set-url origin https://github.com/kesavan1990/AI-Model-Pricing-React-NextJS.git
+git remote set-url origin https://github.com/kesavan1990/ai-model-pricing-finops.git
 ```
 
 If the project is **not** a Git repo yet:
 
 ```bash
 git init
-git remote add origin https://github.com/kesavan1990/AI-Model-Pricing-React-NextJS.git
+git remote add origin https://github.com/kesavan1990/ai-model-pricing-finops.git
 ```
 
 Check the remote:
@@ -35,8 +35,8 @@ git remote -v
 
 You should see:
 
-- `origin  https://github.com/kesavan1990/AI-Model-Pricing-React-NextJS.git (fetch)`
-- `origin  https://github.com/kesavan1990/AI-Model-Pricing-React-NextJS.git (push)`
+- `origin  https://github.com/kesavan1990/ai-model-pricing-finops.git (fetch)`
+- `origin  https://github.com/kesavan1990/ai-model-pricing-finops.git (push)`
 
 ### 1.3 Stage and commit all files
 
@@ -69,7 +69,7 @@ Use `--force` only if you’re sure you want to replace the remote history.
 
 ### 2.1 Enable GitHub Pages from GitHub Actions
 
-1. Open: **https://github.com/kesavan1990/AI-Model-Pricing-React-NextJS**
+1. Open: **https://github.com/kesavan1990/ai-model-pricing-finops**
 2. Go to **Settings** → **Pages** (left sidebar).
 3. Under **Build and deployment**:
    - **Source:** choose **GitHub Actions**.
@@ -85,7 +85,7 @@ No need to pick a branch or folder; the workflow will publish the built site.
 
 After the workflow finishes (a few minutes):
 
-- **URL:** **https://kesavan1990.github.io/AI-Model-Pricing-React-NextJS/**
+- **URL:** **https://kesavan1990.github.io/ai-model-pricing-finops/**
 
 Bookmark this; all app routes (e.g. `/benchmarks`, `/calculator`) work under this base path.
 
@@ -95,11 +95,11 @@ Bookmark this; all app routes (e.g. `/benchmarks`, `/calculator`) work under thi
 
 | Step | Action |
 |------|--------|
-| 1 | `git remote` points to `https://github.com/kesavan1990/AI-Model-Pricing-React-NextJS.git` |
+| 1 | `git remote` points to `https://github.com/kesavan1990/ai-model-pricing-finops.git` |
 | 2 | `git add .` and `git commit` |
 | 3 | `git push -u origin main` |
 | 4 | Repo **Settings** → **Pages** → Source: **GitHub Actions** |
-| 5 | Wait for **Actions** to finish; open **https://kesavan1990.github.io/AI-Model-Pricing-React-NextJS/** |
+| 5 | Wait for **Actions** to finish; open **https://kesavan1990.github.io/ai-model-pricing-finops/** |
 
 ---
 
@@ -136,4 +136,4 @@ set GITHUB_PAGES=1
 npm run build
 ```
 
-Then open the generated `out` folder with a static server. The app will expect to be served under `/AI-Model-Pricing-React-NextJS/` (e.g. `npx serve out` and open `http://localhost:3000/AI-Model-Pricing-React-NextJS/`).
+Then open the generated `out` folder with a static server. The app will expect to be served under `/ai-model-pricing-finops/` (e.g. `npx serve out` and open `http://localhost:3000/ai-model-pricing-finops/`).

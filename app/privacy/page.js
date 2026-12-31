@@ -58,12 +58,12 @@ export default function PrivacyPolicyPage() {
             <p>
               For privacy questions, data inquiries, or pricing corrections, please open an issue on the project repository at{' '}
               <a
-                href="https://github.com/kesavan1990/AI-Model-Pricing-React-NextJS"
+                href="https://github.com/kesavan1990/ai-model-pricing-finops"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-cyan-600 dark:text-cyan-400 underline"
               >
-                github.com/kesavan1990/AI-Model-Pricing-React-NextJS
+                github.com/kesavan1990/ai-model-pricing-finops
               </a>
               .
             </p>
