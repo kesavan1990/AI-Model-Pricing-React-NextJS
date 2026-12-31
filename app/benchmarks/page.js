@@ -24,8 +24,8 @@ export default function BenchmarksPage() {
     <DashboardLayout>
       <div className="space-y-8 p-4 md:p-6">
         <div>
-          <h1 className="text-2xl font-bold mb-2 text-white">Cost vs. Intelligence Benchmarks</h1>
-          <p className="text-slate-400 text-sm max-w-3xl">
+          <h1 className="text-2xl font-bold mb-2 text-slate-900 dark:text-white" style={{ color: 'var(--theme-text)' }}>Cost vs. Intelligence Benchmarks</h1>
+          <p className="text-sm max-w-3xl text-slate-600 dark:text-slate-400" style={{ color: 'var(--theme-text-muted)' }}>
             Interactive Pareto frontier visualization comparing benchmark scores (MMLU general knowledge, LMSYS Arena Elo, HumanEval coding, GSM8K math) against total blended API cost per 1M tokens.
           </p>
         </div>
