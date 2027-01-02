@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "gemini": [
     {
       "name": "gemini-3.1-flash-lite-preview",
@@ -57,8 +57,8 @@
     },
     {
       "name": "gemini-robotics-er-2-preview",
-      "input": 1,
-      "output": 5,
+      "input": 2,
+      "output": 10,
       "cachedInput": null
     },
     {
@@ -87,8 +87,8 @@
     },
     {
       "name": "gemini-3.6-flash",
-      "input": 0.75,
-      "output": 3.75,
+      "input": 1.5,
+      "output": 7.5,
       "cachedInput": null
     },
     {
@@ -117,14 +117,14 @@
     },
     {
       "name": "gemini-robotics-er-2-streaming-preview",
-      "input": 1,
-      "output": 5,
+      "input": 2,
+      "output": 10,
       "cachedInput": null
     },
     {
       "name": "gemini-3.8-flash",
-      "input": 0.75,
-      "output": 3.75,
+      "input": 1.5,
+      "output": 7.5,
       "cachedInput": null
     },
     {
